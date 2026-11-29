@@ -1714,9 +1714,123 @@
         await carregarComentarios(post);
     }
 
+    /* ---------- seletor "Ordenar por" com visual próprio ----------
+       O <select> continua sendo a fonte do valor (e do evento "change"); a lista
+       nativa do navegador não aceita CSS, então ela é substituída por esta. */
+    function melhorarOrdem() {
+        const sel = els.ordem;
+        const rotulo = sel.closest('.mural-ordem');
+        if (!rotulo || rotulo.dataset.melhorado) return;
+        rotulo.dataset.melhorado = '1';
+        rotulo.style.display = 'none';
+
+        const wrap = criar('div', 'ordem-menu');
+        const btn = criar('button', 'ordem-btn');
+        btn.type = 'button';
+        btn.setAttribute('aria-haspopup', 'listbox');
+        btn.setAttribute('aria-expanded', 'false');
+        const textoBtn = criar('span', 'ordem-texto');
+        btn.appendChild(textoBtn);
+        const seta = svg('M6 9l6 6 6-6');
+        seta.classList.add('ordem-seta');
+        btn.appendChild(seta);
+
+        const lista = criar('ul', 'ordem-lista');
+        lista.setAttribute('role', 'listbox');
+        lista.hidden = true;
+
+        const itens = Array.prototype.map.call(sel.options, function (op) {
+            const li = criar('li', 'ordem-item', op.textContent);
+            li.setAttribute('role', 'option');
+            li.tabIndex = -1;
+            li.dataset.valor = op.value;
+            lista.appendChild(li);
+            return li;
+        });
+
+        function marcar() {
+            itens.forEach(function (li) {
+                const ativo = li.dataset.valor === sel.value;
+                li.classList.toggle('ativo', ativo);
+                li.setAttribute('aria-selected', String(ativo));
+                if (ativo) textoBtn.textContent = li.textContent;
+            });
+        }
+
+        function abrir() {
+            lista.hidden = false;
+            btn.setAttribute('aria-expanded', 'true');
+            const atual = itens.filter(function (li) { return li.classList.contains('ativo'); })[0] || itens[0];
+            if (atual) atual.focus({ preventScroll: true });
+        }
+
+        function fechar(devolverFoco) {
+            if (lista.hidden) return;
+            lista.hidden = true;
+            btn.setAttribute('aria-expanded', 'false');
+            if (devolverFoco) btn.focus({ preventScroll: true });
+        }
+
+        function escolher(li) {
+            if (li.dataset.valor !== sel.value) {
+                sel.value = li.dataset.valor;
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            marcar();
+            fechar(true);
+        }
+
+        btn.addEventListener('click', function () {
+            if (lista.hidden) abrir();
+            else fechar(false);
+        });
+
+        btn.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                abrir();
+            }
+        });
+
+        lista.addEventListener('click', function (e) {
+            const li = e.target.closest('.ordem-item');
+            if (li) escolher(li);
+        });
+
+        lista.addEventListener('keydown', function (e) {
+            const i = itens.indexOf(document.activeElement);
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                itens[Math.min(i + 1, itens.length - 1)].focus();
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                itens[Math.max(i - 1, 0)].focus();
+            } else if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (i >= 0) escolher(itens[i]);
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                fechar(true);
+            } else if (e.key === 'Tab') {
+                fechar(false);
+            }
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!wrap.contains(e.target)) fechar(false);
+        });
+
+        wrap.append(btn, lista);
+        rotulo.parentNode.insertBefore(wrap, rotulo.nextSibling);
+        marcar();
+    }
+
     /* ---------- controles ---------- */
 
     function ligarControles() {
+        melhorarOrdem();
+
         els.filtros.addEventListener('click', function (e) {
             const b = e.target.closest('button[data-cat]');
             if (!b) return;
