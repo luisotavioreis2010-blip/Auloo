@@ -1,51 +1,58 @@
-﻿// ==============================================
-// CONFIG.JS - Supabase com retry e deteccao OAuth
-// ==============================================
+﻿/* ==============================================
+   CONFIG.JS - v3 (inicializacao unica do Supabase)
+   Cria o cliente uma unica vez. Se a biblioteca do CDN ainda
+   nao estiver pronta, tenta de novo algumas vezes e desiste.
+   ============================================== */
+(function () {
+    'use strict';
 
-var SUPABASE_CONFIG = {
-    url: 'https://qswvoxkhicficbdkcpzn.supabase.co',
-    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFzd3ZveGtoaWNmaWNiZGtjcHpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgzNjAyNzMsImV4cCI6MjEwMzkzNjI3M30.KmzjytD0K7AxpY0n3teAUftWXzqitRLMyefsPq5F0KA'
-};
+    if (window.__aulooConfigCarregado) return;
+    window.__aulooConfigCarregado = true;
 
-var supabaseClient = null;
+    var SUPABASE_CONFIG = {
+        url: 'https://qswvoxkhicficbdkcpzn.supabase.co',
+        anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFzd3ZveGtoaWNmaWNiZGtjcHpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgzNjAyNzMsImV4cCI6MjEwMzkzNjI3M30.KmzjytD0K7AxpY0n3teAUftWXzqitRLMyefsPq5F0KA'
+    };
 
-function inicializarSupabase() {
-    try {
-        if (typeof window.supabase === 'undefined' || !window.supabase.createClient) {
-            console.warn('Supabase ainda nao carregou, tentando novamente...');
-            setTimeout(inicializarSupabase, 200);
+    var TENTATIVAS_MAX = 50;
+    var INTERVALO_MS = 100;
+    var tentativas = 0;
+
+    function inicializarSupabase() {
+        if (window.supabaseClient) return true;
+
+        if (!window.supabase || !window.supabase.createClient) {
+            if (++tentativas > TENTATIVAS_MAX) {
+                console.error('Supabase nao carregou (CDN bloqueado ou offline?).');
+                return false;
+            }
+            setTimeout(inicializarSupabase, INTERVALO_MS);
             return false;
         }
 
-        if (supabaseClient) return true;
-
-        supabaseClient = window.supabase.createClient(
-            SUPABASE_CONFIG.url,
-            SUPABASE_CONFIG.anonKey,
-            {
-                auth: {
-                    persistSession: true,
-                    autoRefreshToken: true,
-                    detectSessionInUrl: true,
-                    flowType: 'pkce',
-                    storage: window.localStorage,
-                    storageKey: 'acervo-auth'
+        try {
+            window.supabaseClient = window.supabase.createClient(
+                SUPABASE_CONFIG.url,
+                SUPABASE_CONFIG.anonKey,
+                {
+                    auth: {
+                        persistSession: true,
+                        autoRefreshToken: true,
+                        detectSessionInUrl: true,
+                        flowType: 'pkce',
+                        storage: window.localStorage,
+                        storageKey: 'acervo-auth'
+                    }
                 }
-            }
-        );
-
-        window.supabaseClient = supabaseClient;
-        console.log('Supabase inicializado');
-        return true;
-    } catch (error) {
-        console.error('Erro ao inicializar Supabase:', error);
-        return false;
+            );
+            return true;
+        } catch (erro) {
+            console.error('Erro ao inicializar Supabase:', erro);
+            return false;
+        }
     }
-}
 
-inicializarSupabase();
-document.addEventListener('DOMContentLoaded', inicializarSupabase);
-window.addEventListener('load', inicializarSupabase);
-
-window.SUPABASE_CONFIG = SUPABASE_CONFIG;
-console.log('Config.js carregado!');
+    window.SUPABASE_CONFIG = SUPABASE_CONFIG;
+    window.inicializarSupabase = inicializarSupabase;
+    inicializarSupabase();
+})();

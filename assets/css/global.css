@@ -118,3 +118,126 @@ img { max-width: 100%; display: block; }
 }
 .auloo-toast.visivel { opacity: 1; transform: translateX(-50%) translateY(0); }
 .auloo-toast--erro { background: #B23A2E; border-left-color: #7a1f17; }
+
+/* ============================================================
+   AULOO — RESPONSIVIDADE GLOBAL (ETAPA 5)
+   Complemento do global.css existente.
+   Não substitui estilos específicos das páginas.
+   ============================================================ */
+
+:root {
+    --auloo-page-gutter: clamp(0.75rem, 2vw, 1.75rem);
+    --auloo-layout-gap: clamp(0.65rem, 1.5vw, 1.25rem);
+}
+
+html,
+body {
+    min-width: 0;
+    max-width: 100%;
+}
+
+body {
+    overflow-x: clip;
+}
+
+main,
+section,
+article,
+aside,
+header,
+footer,
+nav,
+form,
+fieldset {
+    min-width: 0;
+}
+
+img,
+video,
+canvas,
+iframe,
+svg {
+    max-width: 100%;
+}
+
+input,
+textarea,
+select,
+button {
+    max-width: 100%;
+}
+
+pre,
+.code-block,
+.tabela-container {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+/* Containers que podem perder espaço quando menus/painéis abrem. */
+.dashboard-main,
+.calendario-container,
+#sidebar,
+#sidebar-perfil {
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.dashboard-main {
+    container-name: auloo-dashboard;
+    container-type: inline-size;
+}
+
+.dashboard-main > *,
+.calendario-container > * {
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* A medição é feita pelo layout.js, considerando a largura real. */
+.dashboard-main[data-auloo-space="compacto"] {
+    --auloo-local-gap: 0.65rem;
+    --auloo-local-padding: 0.75rem;
+}
+
+.dashboard-main[data-auloo-space="intermediario"] {
+    --auloo-local-gap: 0.9rem;
+    --auloo-local-padding: 1rem;
+}
+
+.dashboard-main[data-auloo-space="amplo"] {
+    --auloo-local-gap: 1.2rem;
+    --auloo-local-padding: 1.35rem;
+}
+
+.dashboard-main[data-auloo-space="extra"] {
+    --auloo-local-gap: 1.5rem;
+    --auloo-local-padding: 1.75rem;
+}
+
+/* Evita que conteúdo interno force o container para fora da tela. */
+@container auloo-dashboard (max-width: 700px) {
+    .dashboard-main > *,
+    .dashboard-main .calendario-container {
+        min-width: 0;
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    :root {
+        --auloo-page-gutter: 0.8rem;
+    }
+
+    .dashboard-main {
+        width: 100%;
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 380px) {
+    :root {
+        --auloo-page-gutter: 0.65rem;
+    }
+}
+

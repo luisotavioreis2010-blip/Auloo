@@ -8,11 +8,12 @@
     <link rel="icon" type="image/png" href="assets/img/logo/auloo-logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="assets/css/global.css?v=8">
-    <link rel="stylesheet" href="assets/css/estante.css?v=34">
-    <link rel="stylesheet" href="assets/css/atelie.css?v=519">
+    <link rel="stylesheet" href="assets/css/estante.css?v=35">
+    <link rel="stylesheet" href="assets/css/atelie.css?v=523">
+    <link rel="stylesheet" href="assets/css/responsividade.css?v=1">
 </head>
 <body class="mural-body">
 
@@ -197,6 +198,15 @@
         </div>
 
         <div class="editor-topo-custom" id="editor-topo-custom" hidden>
+            <div class="editor-historico" role="group" aria-label="Histórico de alterações">
+                <button type="button" id="btn-desfazer" class="btn-historico" title="Desfazer (Ctrl+Z)" aria-label="Desfazer" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+                </button>
+                <button type="button" id="btn-refazer" class="btn-historico" title="Refazer (Ctrl+Shift+Z)" aria-label="Refazer" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+                </button>
+            </div>
+
             <button type="button" id="btn-toolbar-prev" class="btn-toolbar-nav" aria-label="Ferramenta anterior">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
             </button>
@@ -239,48 +249,9 @@
                     <button type="button" title="Opções do Artigo" id="btn-opcoes-mobile" class="btn-mobile-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
                 </div>
 
-                <!-- Painel Cor do Texto -->
-                <div class="painel-cores" id="painel-cores" hidden>
-                    <div class="comic-panel">
-                        <div class="container-items">
-                            <button type="button" class="item-color" style="--color: #5c1a1a" aria-color="#5c1a1a" data-cor="#5c1a1a"></button>
-                            <button type="button" class="item-color" style="--color: #b8894a" aria-color="#b8894a" data-cor="#b8894a"></button>
-                            <button type="button" class="item-color" style="--color: #1a1614" aria-color="#1a1614" data-cor="#1a1614"></button>
-                            <button type="button" class="item-color" style="--color: #3a5a40" aria-color="#3a5a40" data-cor="#3a5a40"></button>
-                            <button type="button" class="item-color" style="--color: #2b4c7e" aria-color="#2b4c7e" data-cor="#2b4c7e"></button>
-                            <button type="button" class="item-color" style="--color: #a63a3a" aria-color="#a63a3a" data-cor="#a63a3a"></button>
-                            <button type="button" class="item-color" style="--color: #6b4c7e" aria-color="#6b4c7e" data-cor="#6b4c7e"></button>
-                            <button type="button" class="item-color" style="--color: #e11d48" aria-color="#e11d48" data-cor="#e11d48"></button>
-                            <button type="button" class="item-color" style="--color: #facc15" aria-color="#facc15" data-cor="#facc15"></button>
-                            <button type="button" class="item-color" style="--color: #0ea5e9" aria-color="#0ea5e9" data-cor="#0ea5e9"></button>
-                            <button type="button" class="item-color" style="--color: #10b981" aria-color="#10b981" data-cor="#10b981"></button>
-                            <button type="button" class="item-color" style="--color: #8b5cf6" aria-color="#8b5cf6" data-cor="#8b5cf6"></button>
-                        </div>
-                    </div>
-                    <div class="cor-custom">
-                        <label for="input-cor-texto">Outra cor...</label>
-                        <input type="color" id="input-cor-texto" value="#5c1a1a">
-                    </div>
-                </div>
-
-                <!-- Painel Marca Texto -->
-                <div class="painel-marca" id="painel-marca" hidden>
-                    <div class="comic-panel">
-                        <div class="container-items">
-                            <button type="button" class="item-color item-color-limpar" data-cor="remover" aria-color="Remover" title="Remover Marca"></button>
-                            <button type="button" class="item-color" style="--color: #facc15" aria-color="#facc15" data-cor="#facc15"></button>
-                            <button type="button" class="item-color" style="--color: #10b981" aria-color="#10b981" data-cor="#10b981"></button>
-                            <button type="button" class="item-color" style="--color: #0ea5e9" aria-color="#0ea5e9" data-cor="#0ea5e9"></button>
-                            <button type="button" class="item-color" style="--color: #e11d48" aria-color="#e11d48" data-cor="#e11d48"></button>
-                            <button type="button" class="item-color" style="--color: #8b5cf6" aria-color="#8b5cf6" data-cor="#8b5cf6"></button>
-                            <button type="button" class="item-color" style="--color: #f97316" aria-color="#f97316" data-cor="#f97316"></button>
-                        </div>
-                    </div>
-                    <div class="cor-custom">
-                        <label for="input-cor-marca">Outra cor...</label>
-                        <input type="color" id="input-cor-marca" value="#facc15">
-                    </div>
-                </div>
+                <!-- Painéis de cor: montados por atelie.js (mesmo layout, mesma paleta, cor preferida) -->
+                <div class="painel-cores" id="painel-cores" hidden></div>
+                <div class="painel-marca" id="painel-marca" hidden></div>
             </div>
 
             <button type="button" id="btn-toolbar-next" class="btn-toolbar-nav" aria-label="Próxima ferramenta">
@@ -429,6 +400,13 @@
         </div>
     </div>
 
+    <div class="barra-publicar-fixa" id="barra-publicar-fixa">
+        <button type="button" id="btn-publicar-fixo" class="btn-gaveta btn-gaveta--primario">
+            <svg class="btn-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+            <span class="btn-rotulo">Publicar</span>
+        </button>
+    </div>
+
     <div class="gaveta-overlay-config" id="overlay-config" aria-hidden="true"></div>
     <aside class="atelie-gaveta" id="gaveta-config" aria-label="Configurações">
 
@@ -550,10 +528,12 @@
     </aside>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-    <script src="assets/js/config.js"></script>
-    <script src="assets/js/auth.js"></script>
-    <script src="assets/js/lib/utils.js?v=8"></script>
-    <script src="assets/js/layout.js?v=43"></script>
-    <script src="assets/js/pages/atelie.js?v=603"></script>
+    <script src="assets/js/config.js?v=3"></script>
+    <script src="assets/js/auth.js?v=3"></script>
+    <script src="assets/js/lib/utils.js?v=9"></script>
+    <script src="assets/js/layout.js?v=46"></script>
+    <script src="assets/js/pages/atelie.js?v=606"></script>
+    <script src="assets/js/responsividade.js?v=1"></script>
+    <script src="assets/js/leitura-noturna.js?v=1"></script>
 </body>
 </html>

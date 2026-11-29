@@ -2,198 +2,702 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Lendo Artigo | Auloo</title>
-    <link rel="icon" type="image/png" href="assets/img/logo/auloo-logo.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="assets/css/global.css">
-    <link rel="stylesheet" href="assets/css/estante.css">
-    <link rel="stylesheet" href="assets/css/atelie.css">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canhão de Artilharia | Auloo</title>
     <style>
-        body.leitura-body {
-            background: var(--papel-escuro);
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600&display=swap');
+
+        :root {
+            --papel: #F0E8D8;
+            --papel-claro: #F8F2E4;
+            --tinta: #1A1614;
+            --dourado: #B8894A;
+            --vinho: #5C1A1A;
+            --fonte-titulo: 'Playfair Display', serif;
+            --fonte-display: 'Cormorant Garamond', serif;
+            --fonte-corpo: 'Poppins', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--papel);
+            background-image: radial-gradient(circle at 50% 0%, #F8F2E4 0%, #F0E8D8 80%);
+            font-family: var(--fonte-corpo);
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: center;
             min-height: 100vh;
-            padding: 2rem 1rem;
-            overflow-x: hidden;
+            overflow: hidden;
         }
 
-        .leitura-container {
-            width: 100%;
-            max-width: 800px;
-            background: var(--papel-claro);
-            border-radius: 12px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
-            position: relative;
-            padding: 4rem 3rem;
-            margin-top: 2rem;
-            animation: fadeIn 0.5s ease;
-        }
-
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
-
-        .btn-fechar-leitura {
-            position: absolute;
-            top: 1.5rem;
-            right: 1.5rem;
-            width: 44px;
-            height: 44px;
-            background: #fff;
-            border: 1px solid var(--papel-sombra);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--vinho);
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            transition: transform 0.2s, background 0.2s;
-            z-index: 10;
-        }
-        .btn-fechar-leitura:hover { transform: scale(1.1) rotate(90deg); background: var(--vinho); color: #fff; }
-        .btn-fechar-leitura svg { width: 20px; height: 20px; }
-
-        .leitura-capa {
-            width: 100%;
-            height: 300px;
-            object-fit: cover;
-            border-radius: 8px;
-            margin-bottom: 2rem;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-        }
-
-        .leitura-titulo {
+        header { text-align: center; margin-bottom: 1rem; z-index: 10; }
+        h1 {
             font-family: var(--fonte-titulo);
-            font-size: 3.5rem;
+            font-size: 2.5rem;
             font-style: italic;
-            line-height: 1.1;
             color: var(--vinho);
-            margin-bottom: 1rem;
-            text-align: center;
+            margin-bottom: 0.2rem;
         }
-
-        .leitura-meta {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 1rem;
-            font-family: var(--fonte-corpo);
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--tinta-clara);
-            margin-bottom: 3rem;
-            padding-bottom: 2rem;
-            border-bottom: 1px solid var(--papel-sombra);
-        }
-
-        .leitura-conteudo {
+        p {
             font-family: var(--fonte-display);
-            font-size: 1.4rem;
-            line-height: 1.8;
-            color: var(--tinta-suave);
+            font-size: 1.1rem;
+            font-style: italic;
+            color: #3D3528;
         }
-        .leitura-conteudo p { margin-bottom: 1.5rem; }
-        .leitura-conteudo h2 { margin: 2rem 0 1rem; font-family: var(--fonte-titulo); font-size: 2.2rem; color: var(--vinho); font-style: italic; }
-        .leitura-conteudo blockquote { border-left: 3px solid var(--dourado); padding-left: 1.5rem; font-style: italic; color: var(--tinta-clara); margin: 2rem 0; }
-        .leitura-conteudo img { max-width: 100%; height: auto; border-radius: 8px; margin: 2rem 0; }
 
-        .leitura-voltar {
+        .palco { position: relative; }
+
+        canvas {
+            background: linear-gradient(to bottom, #a8c9e8 0%, #d4e8f5 45%, #7eb06b 45%, #5a8f4a 100%);
+            border-radius: 12px;
+            box-shadow: 0 24px 50px rgba(26,22,20,0.25);
+            border: 6px solid #E5D9C0;
             display: block;
-            width: fit-content;
-            margin: 3rem auto 0;
-            padding: 0.8rem 2rem;
-            background: var(--vinho);
-            color: #fff;
-            text-decoration: none;
+        }
+
+        .painel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(248, 242, 228, 0.95);
+            padding: 1.2rem 1.4rem;
+            border-radius: 10px;
+            border: 1px solid rgba(184,137,74,0.5);
+            box-shadow: 0 8px 24px rgba(26,22,20,0.15);
+            width: 250px;
+            z-index: 10;
+            backdrop-filter: blur(4px);
+        }
+
+        .painel h2 {
+            font-family: var(--fonte-titulo);
+            font-size: 1.1rem;
+            font-style: italic;
+            color: var(--vinho);
+            margin-bottom: 0.8rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(184,137,74,0.3);
+            padding-bottom: 0.4rem;
+        }
+
+        .controle { margin-bottom: 0.9rem; }
+        .controle label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #3D3528;
+            margin-bottom: 0.3rem;
+        }
+        .controle .valor { color: var(--dourado); }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--vinho);
+            height: 4px;
+            cursor: pointer;
+        }
+
+        .btn-atirar {
+            width: 100%;
+            padding: 0.85rem;
+            margin-top: 0.3rem;
             font-family: var(--fonte-corpo);
             font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #fff;
+            background: var(--vinho);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #3a1010, 0 6px 12px rgba(92,26,26,0.3);
+            transition: all 0.15s;
+        }
+        .btn-atirar:hover {
+            background: #7a2424;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #3a1010, 0 8px 16px rgba(92,26,26,0.4);
+        }
+        .btn-atirar:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #3a1010;
+        }
+        .btn-atirar:disabled {
+            opacity: 0.5; cursor: not-allowed; transform: none;
+        }
+
+        .info {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(248, 242, 228, 0.95);
+            padding: 1rem 1.2rem;
+            border-radius: 10px;
+            border: 1px solid rgba(184,137,74,0.5);
+            box-shadow: 0 8px 24px rgba(26,22,20,0.15);
+            font-family: var(--fonte-display);
+            font-size: 1.05rem;
+            font-style: italic;
+            color: #3D3528;
+            text-align: right;
+            line-height: 1.6;
+            z-index: 10;
+            backdrop-filter: blur(4px);
+            min-width: 190px;
+        }
+        .info strong {
+            color: var(--vinho);
+            font-family: var(--fonte-corpo);
+            font-style: normal;
+            font-size: 0.65rem;
             letter-spacing: 1px;
             text-transform: uppercase;
-            border-radius: 999px;
-            transition: background 0.3s;
+            display: inline-block;
+            min-width: 80px;
+            margin-right: 0.3rem;
         }
-        .leitura-voltar:hover { background: var(--dourado); }
 
-        .loader { text-align: center; font-family: var(--fonte-corpo); color: var(--dourado); margin-top: 4rem; }
-
-        @media (max-width: 768px) {
-            .leitura-container { padding: 2rem 1.5rem; }
-            .leitura-titulo { font-size: 2.2rem; }
-            .leitura-conteudo { font-size: 1.15rem; }
-            .leitura-capa { height: 200px; }
-        }
     </style>
 </head>
-<body class="leitura-body">
+<body>
 
-    <div class="leitura-container" id="leitura-container">
-        <div class="loader" id="loader">Carregando artigo...</div>
+    <header>
+        <h1>Canhão de Artilharia</h1>
+        <p>Ajuste o ângulo e a força. A física faz o resto.</p>
+    </header>
 
-        <div id="artigo-conteudo" hidden>
-            <button class="btn-fechar-leitura" onclick="window.history.back()" aria-label="Fechar">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-            </button>
+    <div class="palco">
+        <canvas id="canvas" width="900" height="520"></canvas>
 
-            <img id="post-capa" class="leitura-capa" src="" alt="Capa" style="display: none;">
-            <h1 id="post-titulo" class="leitura-titulo"></h1>
-            <div class="leitura-meta">
-                <span id="post-categoria"></span>
-                <span id="post-data"></span>
+        <div class="painel">
+            <h2>Controles</h2>
+            <div class="controle">
+                <label>Ângulo <span class="valor" id="valAngulo">45°</span></label>
+                <input type="range" id="inAngulo" min="0" max="90" value="45">
             </div>
-            <div id="post-corpo" class="leitura-conteudo"></div>
+            <div class="controle">
+                <label>Força <span class="valor" id="valForca">65</span></label>
+                <input type="range" id="inForca" min="10" max="100" value="65">
+            </div>
+            <button class="btn-atirar" id="btnAtirar">Disparar</button>
+        </div>
 
-            <a href="atelie.html" class="leitura-voltar">Voltar para o Ateliê</a>
+        <div class="info" id="info">
+            <div><strong>Velocidade:</strong> 0 m/s</div>
+            <div><strong>Altura:</strong> 0 m</div>
+            <div><strong>Alcance:</strong> 0 m</div>
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-    <script src="assets/js/config.js"></script>
-    <script src="assets/js/lib/utils.js?v=6"></script>
-
     <script>
-        (function() {
-            var U = window.utils;
-            var db = window.supabaseClient;
-            if (!db) { console.error("Supabase não carregado."); return; }
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const inAngulo = document.getElementById('inAngulo');
+        const inForca = document.getElementById('inForca');
+        const valAngulo = document.getElementById('valAngulo');
+        const valForca = document.getElementById('valForca');
+        const btnAtirar = document.getElementById('btnAtirar');
+        const info = document.getElementById('info');
 
-            var params = new URLSearchParams(window.location.search);
-            var postId = params.get('id');
+        // Física
+        const GRAVIDADE = 9.8 * 8;
+        const CHAO_Y = 440;
+        const CANHAO_X = 110;
+        const CANHAO_Y = CHAO_Y;
 
-            if (!postId) {
-                document.getElementById('loader').textContent = "Artigo não encontrado.";
-                return;
+        // Pivô do cano (onde ele se conecta ao corpo)
+        // Em relação ao centro do canhão (CANHAO_X, CANHAO_Y)
+        const PIVO_X = 0;
+        const PIVO_Y = -15; // ligeiramente acima do centro do corpo
+
+        let angulo = 45 * Math.PI / 180;
+        let forca = 65;
+        let animando = false;
+        let bola = null;
+        let rastro = [];
+        let particulas = [];
+        let ultimoTempo = 0;
+
+        let alcanceMax = 0;
+        let alturaMax = 0;
+
+        function atualizarLabels() {
+            valAngulo.textContent = inAngulo.value + '°';
+            valForca.textContent = inForca.value;
+            angulo = parseFloat(inAngulo.value) * Math.PI / 180;
+            forca = parseFloat(inForca.value);
+        }
+        inAngulo.addEventListener('input', atualizarLabels);
+        inForca.addEventListener('input', atualizarLabels);
+        atualizarLabels();
+
+        // ============================================
+        // DESENHO DO CANHÃO (ESTILO ARTILHARIA CLÁSSICA)
+        // ============================================
+        function desenharCanhao() {
+            ctx.save();
+            ctx.translate(CANHAO_X, CANHAO_Y);
+
+            // --- SOMBRA NO CHÃO ---
+            ctx.fillStyle = 'rgba(0,0,0,0.2)';
+            ctx.beginPath();
+            ctx.ellipse(0, 20, 80, 15, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // ========================================
+            // 1. RODAS (MADEIRA COM AROS DE FERRO)
+            // ========================================
+            function desenharRoda(cx, cy, raio) {
+                // Sombra da roda
+                ctx.fillStyle = 'rgba(0,0,0,0.25)';
+                ctx.beginPath();
+                ctx.arc(cx + 3, cy + 5, raio, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Aro externo de ferro
+                ctx.fillStyle = '#2b1d14';
+                ctx.beginPath();
+                ctx.arc(cx, cy, raio, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Aro interno de madeira
+                const gradMadeira = ctx.createRadialGradient(cx - 5, cy - 5, 2, cx, cy, raio - 4);
+                gradMadeira.addColorStop(0, '#A06B3A');
+                gradMadeira.addColorStop(0.6, '#6B3E1E');
+                gradMadeira.addColorStop(1, '#3D0F0F');
+                ctx.fillStyle = gradMadeira;
+                ctx.beginPath();
+                ctx.arc(cx, cy, raio - 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Raios (8)
+                ctx.lineCap = 'round';
+                for (let i = 0; i < 8; i++) {
+                    const a = (i / 8) * Math.PI * 2;
+                    const ex = cx + Math.cos(a) * (raio - 6);
+                    const ey = cy + Math.sin(a) * (raio - 6);
+
+                    ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.moveTo(cx + 1, cy + 1);
+                    ctx.lineTo(ex + 1, ey + 1);
+                    ctx.stroke();
+
+                    ctx.strokeStyle = '#2b1d14';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(ex, ey);
+                    ctx.stroke();
+                }
+
+                // Aro dourado
+                ctx.strokeStyle = '#B8894A';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(cx, cy, raio - 2, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Centro
+                ctx.fillStyle = '#1A1614';
+                ctx.beginPath();
+                ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#B8894A';
+                ctx.beginPath();
+                ctx.arc(cx, cy, 2.5, 0, Math.PI * 2);
+                ctx.fill();
             }
 
-            db.from('posts').select('*').eq('id', postId).single().then(function(r) {
-                if (r.error || !r.data) {
-                    document.getElementById('loader').textContent = "Erro ao carregar o artigo.";
-                    return;
+            desenharRoda(-40, 15, 26);
+            desenharRoda(40, 15, 26);
+
+            // ========================================
+            // 2. EIXO
+            // ========================================
+            ctx.fillStyle = '#3D0F0F';
+            ctx.beginPath();
+            ctx.roundRect(-45, 8, 90, 10, 4);
+            ctx.fill();
+            ctx.strokeStyle = '#B8894A';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(-45, 8, 90, 10, 4);
+            ctx.stroke();
+
+            // ========================================
+            // 3. CORPO DO CANHÃO (BARRIL)
+            // ========================================
+            ctx.fillStyle = 'rgba(0,0,0,0.2)';
+            ctx.beginPath();
+            ctx.ellipse(5, 5, 55, 30, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            const gradBarril = ctx.createLinearGradient(0, -40, 0, 20);
+            gradBarril.addColorStop(0, '#8B5A2B');
+            gradBarril.addColorStop(0.4, '#6B3E1E');
+            gradBarril.addColorStop(1, '#2b1d14');
+
+            ctx.fillStyle = gradBarril;
+            ctx.beginPath();
+            ctx.moveTo(-55, -30);
+            ctx.quadraticCurveTo(-65, -10, -55, 10);
+            ctx.lineTo(55, 10);
+            ctx.quadraticCurveTo(65, -10, 55, -30);
+            ctx.closePath();
+            ctx.fill();
+
+            // Aduelas
+            ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+            ctx.lineWidth = 1;
+            for (let x = -45; x <= 45; x += 15) {
+                ctx.beginPath();
+                ctx.moveTo(x, -28);
+                ctx.lineTo(x, 8);
+                ctx.stroke();
+            }
+
+            // Aros
+            ctx.fillStyle = '#B8894A';
+            for (let y of [-25, -5, 8]) {
+                ctx.beginPath();
+                ctx.roundRect(-58, y - 2, 116, 5, 2);
+                ctx.fill();
+                ctx.fillStyle = 'rgba(0,0,0,0.2)';
+                ctx.beginPath();
+                ctx.roundRect(-58, y + 1, 116, 2, 2);
+                ctx.fill();
+                ctx.fillStyle = '#B8894A';
+            }
+
+            // ========================================
+            // 4. CANO (BRONZE, AFUNILADO)
+            // ========================================
+            // AQUI ESTÁ A CORREÇÃO: O pivô do cano agora é em (PIVO_X, PIVO_Y)
+            // Então transladamos até o pivô, rotacionamos e desenhamos o cano
+            // a partir do pivô (0,0), que é a base do cano.
+            ctx.save();
+            ctx.translate(PIVO_X, PIVO_Y);
+            ctx.rotate(-angulo);
+            
+            // Sombra do cano
+            ctx.fillStyle = 'rgba(0,0,0,0.3)';
+            ctx.beginPath();
+            ctx.moveTo(5, -18);
+            ctx.lineTo(135, -8);
+            ctx.lineTo(135, 10);
+            ctx.lineTo(5, 18);
+            ctx.closePath();
+            ctx.fill();
+
+            // Cano principal (agora desenhado a partir do pivô 0,0)
+            const gradCano = ctx.createLinearGradient(0, -18, 0, 18);
+            gradCano.addColorStop(0, '#D4AF37');
+            gradCano.addColorStop(0.3, '#8B6914');
+            gradCano.addColorStop(0.7, '#6B4E0A');
+            gradCano.addColorStop(1, '#3D0F0F');
+
+            ctx.fillStyle = gradCano;
+            ctx.beginPath();
+            ctx.moveTo(0, -18);
+            ctx.lineTo(130, -10);
+            ctx.quadraticCurveTo(135, 0, 130, 10);
+            ctx.lineTo(0, 18);
+            ctx.closePath();
+            ctx.fill();
+
+            // Linha de luz no topo do cano
+            ctx.strokeStyle = 'rgba(255,220,150,0.4)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(5, -15);
+            ctx.lineTo(125, -7);
+            ctx.stroke();
+
+            // Anéis de bronze no cano
+            ctx.fillStyle = '#B8894A';
+            ctx.beginPath(); ctx.roundRect(25, -18, 8, 36, 3); ctx.fill();
+            ctx.beginPath(); ctx.roundRect(70, -16, 8, 32, 3); ctx.fill();
+            
+            ctx.fillStyle = 'rgba(0,0,0,0.25)';
+            ctx.beginPath(); ctx.roundRect(30, -16, 3, 32, 2); ctx.fill();
+            ctx.beginPath(); ctx.roundRect(75, -14, 3, 28, 2); ctx.fill();
+
+            // Boca do cano
+            const gradBoca = ctx.createRadialGradient(130, 0, 2, 130, 0, 18);
+            gradBoca.addColorStop(0, '#3D0F0F');
+            gradBoca.addColorStop(0.7, '#6B4E0A');
+            gradBoca.addColorStop(1, '#B8894A');
+            
+            ctx.fillStyle = gradBoca;
+            ctx.beginPath();
+            ctx.ellipse(130, 0, 10, 18, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.strokeStyle = '#D4AF37';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(130, 0, 10, 18, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = '#0a0a0a';
+            ctx.beginPath();
+            ctx.ellipse(132, 0, 5, 11, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+
+            ctx.restore();
+        }
+
+        // ============================================
+        // BOLA
+        // ============================================
+        function desenharBola() {
+            if (!bola) return;
+            
+            if (bola.y < CHAO_Y - 20) {
+                ctx.fillStyle = 'rgba(0,0,0,0.15)';
+                ctx.beginPath();
+                ctx.ellipse(bola.x, CHAO_Y + 2, 10, 4, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            const grad = ctx.createRadialGradient(bola.x - 4, bola.y - 4, 2, bola.x, bola.y, 14);
+            grad.addColorStop(0, '#8a8a8a');
+            grad.addColorStop(0.5, '#3a3a3a');
+            grad.addColorStop(1, '#0a0a0a');
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(bola.x, bola.y, 12, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(255,255,255,0.6)';
+            ctx.beginPath();
+            ctx.arc(bola.x - 4, bola.y - 4, 3, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // ============================================
+        // RASTRO E PARTÍCULAS
+        // ============================================
+        function desenharRastro() {
+            if (rastro.length < 2) return;
+            for (let i = 0; i < rastro.length; i++) {
+                const p = rastro[i];
+                const alpha = (i / rastro.length) * 0.4;
+                const size = (i / rastro.length) * 4 + 0.5;
+                ctx.fillStyle = `rgba(60, 60, 60, ${alpha})`;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function desenharParticulas() {
+            for (let i = particulas.length - 1; i >= 0; i--) {
+                const p = particulas[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy -= 0.03;
+                p.tamanho += 0.4;
+                p.vida -= 0.015;
+                
+                if (p.vida <= 0) {
+                    particulas.splice(i, 1);
+                    continue;
                 }
+                
+                ctx.fillStyle = `rgba(230, 230, 230, ${p.vida * 0.5})`;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.tamanho, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
 
-                var post = r.data;
-                document.getElementById('loader').hidden = true;
-                document.getElementById('artigo-conteudo').hidden = false;
+        // ============================================
+        // MIRA (agora alinhada com o pivô)
+        // ============================================
+        function desenharMira() {
+            ctx.save();
+            ctx.translate(CANHAO_X + PIVO_X, CANHAO_Y + PIVO_Y);
+            ctx.rotate(-angulo);
+            ctx.setLineDash([6, 8]);
+            ctx.strokeStyle = 'rgba(92, 26, 26, 0.35)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(145, 0);
+            ctx.lineTo(145 + forca * 2.5, 0);
+            ctx.stroke();
+            ctx.restore();
+        }
 
-                if (post.cover_url) {
-                    var img = document.getElementById('post-capa');
-                    img.src = post.cover_url;
-                    img.style.display = 'block';
+        // ============================================
+        // FÍSICA
+        // ============================================
+        function atualizar(dt) {
+            if (!bola || !bola.ativa) return;
+
+            bola.vy += GRAVIDADE * dt;
+            bola.x += bola.vx * dt;
+            bola.y += bola.vy * dt;
+
+            const vel = Math.sqrt(bola.vx * bola.vx + bola.vy * bola.vy);
+            const altura = Math.max(0, (CHAO_Y - bola.y));
+            const dist = (bola.x - CANHAO_X);
+            
+            if (altura > alturaMax) alturaMax = altura;
+            if (dist > alcanceMax) alcanceMax = dist;
+
+            info.innerHTML = `
+                <div><strong>Velocidade:</strong> ${vel.toFixed(1)} m/s</div>
+                <div><strong>Altura:</strong> ${altura.toFixed(1)} m</div>
+                <div><strong>Alcance:</strong> ${dist.toFixed(1)} m</div>
+            `;
+
+            rastro.push({ x: bola.x, y: bola.y });
+            if (rastro.length > 30) rastro.shift();
+
+            if (bola.y >= CHAO_Y - 12) {
+                bola.y = CHAO_Y - 12;
+                bola.vy *= -0.55;
+                bola.vx *= 0.75;
+                
+                if (Math.abs(bola.vy) < 25 && Math.abs(bola.vx) < 25) {
+                    bola.ativa = false;
+                    animando = false;
+                    btnAtirar.disabled = false;
+                    btnAtirar.textContent = 'Disparar Novamente';
                 }
+            }
 
-                document.getElementById('post-titulo').textContent = post.title || 'Sem título';
-                document.getElementById('post-categoria').textContent = post.category || 'Geral';
-                document.getElementById('post-data').textContent = U.formatarData(post.created_at);
+            if (bola.x > canvas.width + 50 || bola.x < -50) {
+                bola.ativa = false;
+                animando = false;
+                btnAtirar.disabled = false;
+                btnAtirar.textContent = 'Disparar Novamente';
+            }
+        }
 
-                document.getElementById('post-corpo').innerHTML = U.sanitizarHtml(post.content || '');
-            });
-        })();
+        // ============================================
+        // CENÁRIO
+        // ============================================
+        function desenharCenario() {
+            ctx.fillStyle = 'rgba(100, 150, 100, 0.4)';
+            ctx.beginPath();
+            ctx.moveTo(0, 320);
+            ctx.quadraticCurveTo(200, 240, 400, 310);
+            ctx.quadraticCurveTo(600, 370, 900, 300);
+            ctx.lineTo(900, 440);
+            ctx.lineTo(0, 440);
+            ctx.fill();
+
+            ctx.fillStyle = '#5a8f4a';
+            ctx.fillRect(0, 440, canvas.width, 80);
+            ctx.fillStyle = '#7eb06b';
+            ctx.fillRect(0, 440, canvas.width, 4);
+
+            desenharNuvem(180, 90, 35);
+            desenharNuvem(450, 130, 45);
+            desenharNuvem(720, 80, 30);
+            desenharNuvem(320, 50, 20);
+        }
+
+        function desenharNuvem(x, y, r) {
+            ctx.fillStyle = 'rgba(255,255,255,0.7)';
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.arc(x + r * 0.9, y - r * 0.15, r * 0.85, 0, Math.PI * 2);
+            ctx.arc(x - r * 0.8, y - r * 0.1, r * 0.7, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // ============================================
+        // LOOP
+        // ============================================
+        function loop(tempo) {
+            if (!ultimoTempo) ultimoTempo = tempo;
+            const dt = Math.min((tempo - ultimoTempo) / 1000, 0.05);
+            ultimoTempo = tempo;
+
+            if (animando) atualizar(dt);
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            desenharCenario();
+
+            if (!animando) desenharMira();
+
+            desenharCanhao();
+            desenharRastro();
+            desenharBola();
+            desenharParticulas();
+
+            requestAnimationFrame(loop);
+        }
+
+        // ============================================
+        // DISPARO
+        // ============================================
+        function atirar() {
+            if (animando) return;
+            animando = true;
+            btnAtirar.disabled = true;
+            btnAtirar.textContent = 'Disparando...';
+            rastro = [];
+            particulas = [];
+            alcanceMax = 0;
+            alturaMax = 0;
+
+            const v0 = forca * 9;
+            const vx = v0 * Math.cos(angulo);
+            const vy = -v0 * Math.sin(angulo);
+
+            // A boca do cano agora está em relação ao pivô
+            const bocaX = CANHAO_X + PIVO_X + Math.cos(angulo) * 140;
+            const bocaY = CANHAO_Y + PIVO_Y - Math.sin(angulo) * 140;
+
+            bola = { x: bocaX, y: bocaY, vx: vx, vy: vy, ativa: true };
+
+            for (let i = 0; i < 20; i++) {
+                particulas.push({
+                    x: bocaX,
+                    y: bocaY,
+                    vx: (Math.random() - 0.5) * 6 + Math.cos(angulo) * 4,
+                    vy: (Math.random() - 0.5) * 6 - Math.sin(angulo) * 4,
+                    tamanho: Math.random() * 6 + 3,
+                    vida: 1
+                });
+            }
+        }
+
+        btnAtirar.addEventListener('click', atirar);
+
+        requestAnimationFrame(loop);
+
+        // Compatibilidade roundRect
+        if (!CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+                if (w < 2 * r) r = w / 2;
+                if (h < 2 * r) r = h / 2;
+                this.beginPath();
+                this.moveTo(x + r, y);
+                this.arcTo(x + w, y, x + w, y + h, r);
+                this.arcTo(x + w, y + h, x, y + h, r);
+                this.arcTo(x, y + h, x, y, r);
+                this.arcTo(x, y, x + w, y, r);
+                this.closePath();
+                return this;
+            };
+        }
     </script>
 </body>
 </html>

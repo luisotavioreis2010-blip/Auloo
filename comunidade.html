@@ -8,10 +8,13 @@
     <link rel="icon" type="image/png" href="assets/img/logo/auloo-logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="assets/js/leitura-noturna.js?v=3"></script>
     <link rel="stylesheet" href="assets/css/global.css">
-    <link rel="stylesheet" href="assets/css/estante.css">
-    <link rel="stylesheet" href="assets/css/comunidade.css">
+    <link rel="stylesheet" href="assets/css/estante.css?v=35">
+    <link rel="stylesheet" href="assets/css/comunidade.css?v=7">
+    <link rel="stylesheet" href="assets/css/canal.css?v=4">
+    <link rel="stylesheet" href="assets/css/responsividade.css?v=4">
 </head>
 <body class="mural-body">
 
@@ -26,6 +29,15 @@
             <span class="logo" translate="no">Auloo<span class="logo-dot">.</span></span>
         </div>
         <div class="navbar-right">
+            <button class="btn-voltar-redacao morph-btn-sair" id="btn-voltar-nav" type="button" aria-label="Voltar ao Mural" hidden>
+                <span class="btn-fill"></span>
+                <span class="shadow"></span>
+                <span class="btn-text">
+                    <span style="--i:0">V</span><span style="--i:1">o</span><span style="--i:2">l</span><span style="--i:3">t</span><span style="--i:4">a</span><span style="--i:5">r</span>
+                </span>
+                <span class="orbit-dots"><span></span><span></span><span></span><span></span></span>
+                <span class="corners"><span></span><span></span><span></span><span></span></span>
+            </button>
             <button class="morph-btn-sair" id="btn-sair" type="button" aria-label="Sair do sistema">
                 <span class="btn-fill"></span>
                 <span class="shadow"></span>
@@ -151,50 +163,67 @@
 
     <input type="file" id="input-foto" accept="image/jpeg,image/png,image/gif,image/webp" hidden aria-label="Upload de foto de perfil">
 
-    <main class="main-mural">
-        <div class="mural-topo">
-            <div class="topo-cabecalho">
-                <div class="topo-titulo">
+    <main class="main-mural" id="mural-main">
+        <div class="mural-coluna" id="mural-lista">
+            <header class="mural-cabecalho">
+                <div>
                     <h1>O Mural</h1>
                     <p>Pensamentos, descobertas e desafios.</p>
                 </div>
-                <a href="atelie.html" class="btn-escrever" style="text-decoration: none;">✎ Escrever</a>
-            </div>
+                <a href="atelie.html" class="btn-escrever">&#9998; Escrever</a>
+            </header>
 
-            <div class="topo-separador"></div>
-
-            <div class="topo-controles">
-                <div class="busca-wrapper">
-                    <input type="text" placeholder="Buscar canais ou autores...">
-                </div>
-                <nav class="mural-filtros">
-                    <button class="active">Todos</button>
-                    <button>Matemática</button>
-                    <button>Português</button>
-                    <button>História</button>
-                    <button>Ciências</button>
+            <div class="mural-menu">
+            <div class="atelie-abas-wrapper">
+                <nav class="atelie-abas" id="mural-filtros" aria-label="Filtrar por categoria">
+                    <button type="button" class="aba-btn ativa" data-cat="Todos" aria-pressed="true">Todos</button>
                 </nav>
             </div>
-        </div>
 
-        <div class="feed">
-            <div class="mural-vazio" style="text-align: center; padding: 4rem 0; color: var(--tinta-clara);">
-                <p style="font-family: var(--fonte-display); font-size: 1.5rem; font-style: italic;">
-                    O Mural está em silêncio... <br>
-                    Nenhuma publicação por aqui ainda.
-                </p>
-                <p style="font-family: var(--fonte-corpo); font-size: 0.85rem; margin-top: 1rem; text-transform: uppercase; letter-spacing: 1px;">
-                    Seja o primeiro a <a href="atelie.html" style="color: var(--dourado); text-decoration: underline;">escrever para a comunidade</a>.
-                </p>
+            <div class="mural-ferramentas">
+                <div class="mural-busca">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="search" id="mural-busca" placeholder="Buscar publica&ccedil;&otilde;es ou escritores..." aria-label="Buscar publica&ccedil;&otilde;es ou escritores" autocomplete="off" enterkeyhint="search">
+                </div>
+                <div class="ferramentas-opcoes">
+                    <button type="button" class="btn-salvos" id="mural-salvos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span>Salvos<span class="salvos-n"></span></span></button>
+                    <label class="mural-ordem"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Ordenar por</span>
+                        <select id="mural-ordem">
+                            <option value="recentes">Mais recentes</option>
+                            <option value="curtidas">Mais curtidas</option>
+                            <option value="comentadas">Mais comentadas</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+            </div>
+            <p class="mural-resumo" id="mural-resumo" aria-live="polite"></p>
+
+            <div class="grade" id="mural-feed" aria-live="polite"></div>
+
+            <div class="mural-mais" id="mural-mais" hidden>
+                <button type="button">Ver mais publica&ccedil;&otilde;es</button>
             </div>
         </div>
+
+        <div class="mural-vista" id="mural-leitor" hidden></div>
     </main>
 
+    <!-- Painel "Mais sobre o autor": fixo no desktop (>=1367px); gaveta sobreposta abaixo disso -->
+    <div class="autor-overlay" id="autor-overlay" aria-hidden="true"></div>
+    <aside class="painel-autor" id="painel-autor" aria-label="Mais sobre o autor">
+        <button type="button" class="painel-autor-fechar" id="painel-autor-fechar" aria-label="Fechar painel do autor">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+        <div class="painel-autor-corpo" id="painel-autor-corpo"></div>
+    </aside>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-    <script src="assets/js/config.js"></script>
-    <script src="assets/js/auth.js"></script>
-    <script src="assets/js/lib/utils.js?v=6"></script>
-    <script src="assets/js/layout.js?v=43"></script>
-    <script src="assets/js/pages/mural.js"></script>
+    <script src="assets/js/config.js?v=3"></script>
+    <script src="assets/js/auth.js?v=3"></script>
+    <script src="assets/js/lib/utils.js?v=9"></script>
+    <script src="assets/js/layout.js?v=46"></script>
+    <script src="assets/js/pages/mural.js?v=12"></script>
+    <script src="assets/js/responsividade.js?v=2"></script>
 </body>
 </html>

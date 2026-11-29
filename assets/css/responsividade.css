@@ -1,0 +1,243 @@
+/* ============================================================
+   AULOO — CAMADA GLOBAL DE RESPONSIVIDADE (v4)
+   Arquivo: assets/css/responsividade.css  (carregar DEPOIS dos CSS de módulo)
+
+   Princípio: a tela se adapta ao ESPAÇO REAL de cada área, não só à janela.
+   Quem mede é o layout.js / responsividade.js (ResizeObserver): publica
+   data-auloo-space (compacto | intermediario | amplo | extra).
+
+   Painéis laterais direitos (resumo das regras):
+   - Desktop (>= 1367px): a ficha do leitor EMPURRA o conteúdo (como na Estante).
+     No Ateliê a gaveta de configuração é permanente e já reserva o espaço;
+     se a ficha abrir, ela apenas se SOBREPÕE à gaveta (o conteúdo não muda).
+     No Mural, o painel do autor é fixo e reserva o espaço; a ficha também
+     apenas se sobrepõe a ele.
+   - Abaixo de 1367px: tudo é gaveta sobreposta, nada empurra o conteúdo.
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. VARIÁVEIS GLOBAIS
+   ------------------------------------------------------------ */
+:root {
+    --auloo-gap-xs: clamp(0.4rem, 1vw, 0.65rem);
+    --auloo-gap-sm: clamp(0.65rem, 1.4vw, 0.95rem);
+    --auloo-gap-md: clamp(0.9rem, 2vw, 1.4rem);
+    --auloo-gap-lg: clamp(1.2rem, 2.8vw, 2rem);
+
+    --auloo-page-padding: clamp(0.75rem, 2.2vw, 2rem);
+
+    --auloo-card-min: 230px;
+    --auloo-card-min-compact: 185px;
+
+    --auloo-transition-layout: 220ms cubic-bezier(0.2, 0.65, 0.3, 1);
+}
+
+/* ------------------------------------------------------------
+   2. PROTEÇÃO CONTRA ESTOURO DE LARGURA
+   (especificidade zero: qualquer regra de componente vence)
+   ------------------------------------------------------------ */
+:where(.auloo-adaptativo) {
+    min-width: 0;
+    max-width: 100%;
+}
+
+:where(.auloo-adaptativo *) {
+    min-width: 0;
+}
+
+:where(.auloo-adaptativo) :where(img, video, iframe, canvas, svg, input, textarea, select, button) {
+    max-width: 100%;
+}
+
+:where(.auloo-adaptativo) :where(h1, h2, h3, p, a, span, strong) {
+    overflow-wrap: anywhere;
+}
+
+:where(.auloo-adaptativo) :where(pre, code) {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+/* ------------------------------------------------------------
+   3. FAIXAS DE ESPAÇO (publicadas pelo JS)
+   ------------------------------------------------------------ */
+.auloo-adaptativo[data-auloo-space="compacto"] {
+    --auloo-local-gap: var(--auloo-gap-xs);
+    --auloo-local-padding: 0.75rem;
+    --auloo-local-card-min: var(--auloo-card-min-compact);
+}
+
+.auloo-adaptativo[data-auloo-space="intermediario"] {
+    --auloo-local-gap: var(--auloo-gap-sm);
+    --auloo-local-padding: 1rem;
+    --auloo-local-card-min: 210px;
+}
+
+.auloo-adaptativo[data-auloo-space="amplo"] {
+    --auloo-local-gap: var(--auloo-gap-md);
+    --auloo-local-padding: 1.4rem;
+    --auloo-local-card-min: 245px;
+}
+
+.auloo-adaptativo[data-auloo-space="extra"] {
+    --auloo-local-gap: var(--auloo-gap-lg);
+    --auloo-local-padding: 2rem;
+    --auloo-local-card-min: 270px;
+}
+
+.main-mural[data-auloo-space="compacto"]      { --pad-x: 0.75rem; }
+.main-mural[data-auloo-space="intermediario"] { --pad-x: 1rem; }
+.main-mural[data-auloo-space="amplo"]         { --pad-x: 1.4rem; }
+.main-mural[data-auloo-space="extra"]         { --pad-x: 2rem; }
+
+.atelie-main[data-auloo-space="compacto"]      { --atelie-adaptive-gap: 0.65rem; --atelie-adaptive-padding: 0.75rem; }
+.atelie-main[data-auloo-space="intermediario"] { --atelie-adaptive-gap: 0.85rem; --atelie-adaptive-padding: 1rem; }
+.atelie-main[data-auloo-space="amplo"]         { --atelie-adaptive-gap: 1.2rem;  --atelie-adaptive-padding: 1.4rem; }
+.atelie-main[data-auloo-space="extra"]         { --atelie-adaptive-gap: 1.6rem;  --atelie-adaptive-padding: 2rem; }
+
+/* ------------------------------------------------------------
+   4. FICHA DO LEITOR E GAVETAS
+   ------------------------------------------------------------ */
+
+/* 4.1 Desktop: a ficha aberta reserva espaço à direita (lido por cada área principal:
+       Estante usa margin-right, Mural usa right). */
+@media (min-width: 1367px) {
+    body.ficha-aberta {
+        --ficha-reserva: var(--ficha-w, 420px);
+    }
+}
+
+.dashboard-main {
+    margin-right: var(--ficha-reserva, 0px);
+}
+
+/* 4.2 Ateliê abaixo de 1367px: nada empurra o conteúdo (ficha e gaveta sobrepõem) */
+@media (max-width: 1366px) {
+    .atelie-main,
+    .atelie-main.modo-redacao,
+    body.ficha-aberta .atelie-main,
+    body.gaveta-aberta .atelie-main,
+    body.ficha-aberta.gaveta-aberta .atelie-main {
+        right: 0;
+    }
+}
+
+/* 4.3 Ateliê no desktop: a gaveta de configuração é permanente e já reserva o espaço.
+       Com a ficha aberta ela só se sobrepõe: o conteúdo não se desloca de novo. */
+@media (min-width: 1367px) {
+    .atelie-main,
+    .atelie-main.modo-redacao,
+    body.ficha-aberta .atelie-main,
+    body.gaveta-aberta .atelie-main,
+    body.ficha-aberta.gaveta-aberta .atelie-main {
+        right: max(var(--ficha-w, 420px), var(--gaveta-w, 420px));
+    }
+}
+
+/* 4.4 Overlay da gaveta (abaixo de 1367px): cobre só a área do conteúdo,
+       não a barra lateral esquerda nem a própria gaveta */
+@media (min-width: 1025px) and (max-width: 1366px) {
+    .gaveta-overlay-config {
+        left: var(--sidebar-w, 300px);
+    }
+
+    #btn-opcoes-mobile {
+        color: #fff;
+        background: var(--vinho);
+        border-color: var(--vinho);
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1366px) {
+    .gaveta-overlay-config {
+        right: min(100vw, var(--gaveta-w, 420px));
+    }
+}
+
+/* 4.5 Transições de layout */
+:where(.auloo-adaptativo) {
+    transition:
+        padding var(--auloo-transition-layout),
+        gap var(--auloo-transition-layout),
+        right var(--auloo-transition-layout),
+        margin-right var(--auloo-transition-layout);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :where(.auloo-adaptativo) { transition: none; }
+}
+
+/* ------------------------------------------------------------
+   5. ESTANTE: ilustração e calendário quebram linha sozinhos
+   quando falta espaço (ficha aberta, janela estreita), sem JS.
+   ------------------------------------------------------------ */
+@media (min-width: 1025px) {
+    .dashboard-main {
+        flex-wrap: wrap;
+        align-content: center;
+    }
+
+    .ilustracao-container {
+        flex: 1 1 260px;
+        max-width: min(100%, 600px);
+    }
+}
+
+/* ------------------------------------------------------------
+   6. TELAS BAIXAS (celular deitado, janelas curtas)
+   ------------------------------------------------------------ */
+@media (max-height: 500px) and (orientation: landscape) {
+    :root {
+        --navbar-h: 48px;
+        --navbar-px: 1rem;
+        --logo-size: 1.2rem;
+        --avatar-size: 32px;
+        --hamb-size: 34px;
+        --secao-pt: 1.2rem;
+        --menu-gap: 0.5rem;
+        --link-pad-y: 0.65rem;
+        --selo-pb: 0.6rem;
+        --ficha-pad: 1rem 1.4rem 1rem;
+    }
+
+    .sidebar-selo { padding-top: 1rem; }
+}
+
+/* ------------------------------------------------------------
+   7. ÁREAS SEGURAS (notch / barra de gestos)
+   ------------------------------------------------------------ */
+.navbar {
+    padding-left: max(var(--navbar-px), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--navbar-px), env(safe-area-inset-right, 0px));
+}
+
+@media (max-width: 1024px) {
+    .sidebar-scroll {
+        padding-left: calc(var(--secao-px) + env(safe-area-inset-left, 0px));
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .sidebar-direita {
+        padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+/* ------------------------------------------------------------
+   8. TELAS MUITO ESTREITAS E MUITO GRANDES
+   ------------------------------------------------------------ */
+@media (max-width: 380px) {
+    :root {
+        --auloo-page-padding: 0.65rem;
+        --auloo-card-min-compact: 160px;
+    }
+
+    .main-mural[data-auloo-space="compacto"] {
+        --pad-x: 0.55rem;
+    }
+}
+
+@media (min-width: 1600px) {
+    :root {
+        --auloo-page-padding: clamp(2rem, 3vw, 3.5rem);
+    }
+}

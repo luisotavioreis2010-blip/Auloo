@@ -1,0 +1,197 @@
+@charset "UTF-8";
+/* ==============================================
+   LEITURA-NOTURNA.CSS — v3  ("Luz" do site)
+   Botão de luz (cubo 3D) na NAVBAR de todas as páginas do app.
+   Luz apagada (PADRÃO): html.luz-apagada -> céu estrelado no fundo principal de
+   cada página (Estante, Mural, Ateliê), menos a sidebar.
+   Luz acesa: site normal.
+   O JS (leitura-noturna.js) injeta este arquivo sozinho.
+   ============================================== */
+
+/* ---------- Botão de luz (cubo 3D na navbar, sem rótulo) ---------- */
+.lampada {
+    --lado: 24px;
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: 0 .35rem;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    perspective: 300px;
+}
+@media (max-width: 480px) { .lampada { --lado: 20px; width: 38px; height: 38px; margin: 0 .1rem; } }
+
+.lampada input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.lampada:has(input:focus-visible) { outline: 2px solid var(--dourado, #b8894a); outline-offset: 2px; border-radius: 10px; }
+
+.lamp-block {
+    position: relative;
+    width: var(--lado);
+    height: var(--lado);
+    transform-style: preserve-3d;
+    transform: rotateX(-30deg) rotateY(45deg);
+    transition: transform .4s cubic-bezier(.175, .885, .32, 1.275);
+}
+
+.lamp-block .face {
+    position: absolute;
+    width: var(--lado);
+    height: var(--lado);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    border: 2px solid #281910;
+    box-sizing: border-box;
+    background: #281910;
+}
+.lamp-block .face div {
+    width: 100%;
+    height: 100%;
+    background-color: #4f3122;
+    border: 1px solid rgba(0, 0, 0, .15);
+}
+
+.lamp-block .top    { transform: rotateX(90deg)  translateZ(calc(var(--lado) / 2)); }
+.lamp-block .bottom { transform: rotateX(-90deg) translateZ(calc(var(--lado) / 2)); }
+.lamp-block .front  { transform: rotateY(0deg)   translateZ(calc(var(--lado) / 2)); }
+.lamp-block .back   { transform: rotateY(180deg) translateZ(calc(var(--lado) / 2)); }
+.lamp-block .left   { transform: rotateY(-90deg) translateZ(calc(var(--lado) / 2)); }
+.lamp-block .right  { transform: rotateY(90deg)  translateZ(calc(var(--lado) / 2)); }
+
+.lamp-block .face div:nth-child(3n) { filter: brightness(110%); }
+.lamp-block .face div:nth-child(7n) { filter: brightness(80%); }
+
+/* ligada */
+.lampada input:checked ~ .lamp-block .face {
+    border-color: #5b3a24;
+    filter: drop-shadow(0 0 8px rgba(255, 174, 66, .55));
+}
+.lampada input:checked ~ .lamp-block .face div { background-color: #e58d4a; border-color: rgba(255, 255, 255, .1); }
+.lampada input:checked ~ .lamp-block .face div:nth-child(3n) { background-color: #f6b17a; }
+.lampada input:checked ~ .lamp-block .face div:nth-child(7n) { background-color: #b56732; }
+
+/* interação */
+.lampada:hover .lamp-block  { transform: rotateX(-30deg) rotateY(55deg); }
+.lampada:active .lamp-block { transform: rotateX(-30deg) rotateY(45deg) scale(.9); }
+
+/* ---------- Céu estrelado (fundo principal de cada página, menos a sidebar) ---------- */
+.ceu-leitura {
+    display: none;
+    position: fixed;
+    top: var(--atelie-nav, var(--navbar-h, 68px));
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+}
+@media (min-width: 1025px) {
+    .ceu-leitura { left: var(--sidebar-w, 300px); }
+}
+html.luz-apagada .ceu-leitura { display: block; }
+
+.ceu-estrelas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: transparent;
+    box-shadow: var(--estrelas);
+    animation: ceuSobe var(--dur, 60s) linear infinite;
+    will-change: transform;
+}
+.ceu-estrelas::after {
+    content: '';
+    position: absolute;
+    top: 2000px;
+    left: 0;
+    width: inherit;
+    height: inherit;
+    background: transparent;
+    box-shadow: var(--estrelas);
+}
+.ceu-estrelas.e1 { width: 1px; height: 1px; --dur: 50s; }
+.ceu-estrelas.e2 { width: 2px; height: 2px; --dur: 100s; }
+.ceu-estrelas.e3 { width: 3px; height: 3px; --dur: 150s; }
+
+@keyframes ceuSobe { from { transform: translateY(0); } to { transform: translateY(-2000px); } }
+
+/* ---------- Fundos principais ficam transparentes para o céu aparecer ---------- */
+html.luz-apagada,
+html.luz-apagada body { background: #090a0f; }
+html.luz-apagada .main-mural,
+html.luz-apagada .atelie-main { background: transparent; z-index: 1; }
+html.luz-apagada .dashboard-main { background: transparent; position: relative; z-index: 1; }
+
+/* Abas do Ateliê / canal: ganham borda e fundo próprios para não se perderem no escuro */
+html.luz-apagada body .atelie-main .atelie-abas-wrapper,
+html.luz-apagada .mural-vista .perfil-canal .atelie-abas-wrapper {
+    padding: 0 .5rem;
+    background: var(--papel-claro, #fffdf8);
+    border: 1px solid var(--dourado-fraco, rgba(184, 137, 74, .35));
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+}
+html.luz-apagada .atelie-main .canal-vazio,
+html.luz-apagada .mural-vista .canal-vazio { color: #cdbfa8; }
+
+/* Menu do Mural: borda mais definida sobre o céu */
+html.luz-apagada .mural-menu { border-color: rgba(184, 137, 74, .6); box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
+
+/* Estante: a ilustração ganha um fundo de papel para não sumir no escuro */
+html.luz-apagada .ilustracao-central {
+    box-sizing: border-box;
+    padding: 1rem;
+    background: var(--papel-claro, #fffdf8);
+    border-radius: 20px;
+}
+
+/* Textos que ficam soltos sobre o fundo (os cartões continuam em papel) */
+html.luz-apagada .mural-cabecalho h1,
+html.luz-apagada .mural-estado .estado-titulo,
+html.luz-apagada .atelie-vazio h2 { color: #f6ead4; }
+html.luz-apagada .mural-cabecalho p,
+html.luz-apagada .mural-resumo,
+html.luz-apagada .mural-estado .estado-sub,
+html.luz-apagada .atelie-vazio p { color: #cdbfa8; }
+
+/* Leitura: o artigo e os comentários ficam em cartão de papel, legíveis sobre o céu */
+html.luz-apagada .leitura-inline,
+html.luz-apagada .leitura-skeleton {
+    background: var(--papel-claro, #fffdf8);
+    border: 1px solid var(--dourado-fraco, rgba(184, 137, 74, .3));
+    border-radius: 12px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
+}
+
+html.luz-apagada .mural-vista .bloco-comentarios {
+    width: 100%;
+    max-width: 780px;
+    margin: 1.25rem auto 2rem;
+    padding: 1.25rem 1.25rem 1.5rem;
+    box-sizing: border-box;
+    background: var(--papel-claro, #fffdf8);
+    border: 1px solid var(--dourado-fraco, rgba(184, 137, 74, .3));
+    border-radius: 12px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
+}
+
+@media (max-width: 899px) {
+    html.luz-apagada .leitura-inline {
+        width: 100%;
+        margin: .5rem auto 1rem;
+        padding: 1.25rem 1rem 2rem;
+        box-sizing: border-box;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ceu-estrelas { animation: none; }
+    .lamp-block { transition: none; }
+}

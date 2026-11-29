@@ -1,8 +1,13 @@
 /* ==============================================
-   LAYOUT.JS — v45 (Ajuste de sobreposição da ficha)
+   LAYOUT.JS — v47
+   Navbar, sumário, ficha do leitor, calendário, cards de Ateliê
+   e medição de espaço real (faixas de responsividade).
    ============================================== */
 (function () {
     'use strict';
+
+    if (window.__aulooLayoutCarregado) return;
+    window.__aulooLayoutCarregado = true;
 
     const PAGINA_LOGIN = 'login.html';
     const mqCompacto = window.matchMedia('(max-width: 1366px)');
@@ -21,6 +26,13 @@
     const CAMPOS_SENHA = { 'container-editar-senha': ['input-senha-atual', 'input-senha-nova'], 'container-criar-senha': ['input-nova-senha-criar', 'input-confirmar-senha-criar'] };
     const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
     const DIAS_SEMANA = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+
+    /* Áreas cujo espaço real é medido (ver setupResponsividade). */
+    const SELETOR_ADAPTATIVO = [
+        '.auloo-adaptativo', '[data-auloo-observar]',
+        '.dashboard-main', '.calendario-container',
+        '.main-mural', '.atelie-main', '.estante-main', '.estante-conteudo'
+    ].join(',');
 
     const perfil = { usuario: null, nome: 'Usuário', email: '', avatarUrl: null };
     let perfilCarregadoId = null;
@@ -82,6 +94,14 @@
     function limparCampos(ids) { ids.forEach((id) => { const campo = $(id); if (campo) campo.value = ''; }); }
     function irParaLogin() { window.location.replace(PAGINA_LOGIN); }
 
+    /* ============================================================
+       TELA (altura útil e orientação)
+       ============================================================ */
+    function campoEmFoco() {
+        const ativo = document.activeElement;
+        return !!ativo && (ativo.tagName === 'INPUT' || ativo.tagName === 'TEXTAREA');
+    }
+
     function sincronizarTela(forcar) {
         if (!document.body) return;
         if (!forcar && campoEmFoco()) return;
@@ -89,11 +109,6 @@
         raiz.style.setProperty('--viewport-h', window.innerHeight + 'px');
         const layout = window.innerWidth > window.innerHeight ? 'row' : 'stacked';
         if (raiz.getAttribute('data-layout') !== layout) raiz.setAttribute('data-layout', layout);
-    }
-
-    function campoEmFoco() {
-        const ativo = document.activeElement;
-        return !!ativo && (ativo.tagName === 'INPUT' || ativo.tagName === 'TEXTAREA');
     }
 
     function setupTela() {
@@ -117,6 +132,77 @@
         sincronizarTela(true);
     }
 
+    /* ============================================================
+       RESPONSIVIDADE POR ESPAÇO REAL
+       Mede a caixa (border-box) de cada área principal e publica a faixa
+       em data-auloo-space (compacto | intermediario | amplo | extra).
+       Como a medida inclui o padding, mudar o padding por faixa nunca
+       provoca vai-e-vem entre faixas. O ResizeObserver reage sozinho
+       quando a ficha, o sumário ou a janela mudam o espaço disponível.
+       ============================================================ */
+    function setupResponsividade() {
+        const observados = new WeakSet();
+        let observer = null;
+        let varredura = 0;
+
+        function classificar(largura) {
+            if (largura < 560) return 'compacto';
+            if (largura < 820) return 'intermediario';
+            if (largura < 1180) return 'amplo';
+            return 'extra';
+        }
+
+        function aplicar(elemento, larguraBruta) {
+            if (!elemento || !elemento.isConnected) return;
+            const largura = Math.max(0, Math.round(larguraBruta));
+            const faixa = classificar(largura);
+            if (elemento.dataset.aulooSpace !== faixa) elemento.dataset.aulooSpace = faixa;
+            elemento.style.setProperty('--auloo-container-w', largura + 'px');
+        }
+
+        function medir(elemento) {
+            aplicar(elemento, elemento.getBoundingClientRect().width);
+        }
+
+        function observar(elemento) {
+            if (observados.has(elemento)) return;
+            observados.add(elemento);
+            elemento.classList.add('auloo-adaptativo');
+            if (observer) observer.observe(elemento);
+            else medir(elemento);
+        }
+
+        function localizar() {
+            document.querySelectorAll(SELETOR_ADAPTATIVO).forEach(observar);
+        }
+
+        if ('ResizeObserver' in window) {
+            observer = new ResizeObserver((entradas) => {
+                entradas.forEach((entrada) => {
+                    const caixa = [].concat(entrada.borderBoxSize || [])[0];
+                    aplicar(entrada.target, caixa ? caixa.inlineSize : entrada.target.getBoundingClientRect().width);
+                });
+            });
+        } else {
+            window.addEventListener('resize', () => {
+                document.querySelectorAll(SELETOR_ADAPTATIVO).forEach(medir);
+            }, { passive: true });
+        }
+
+        localizar();
+
+        /* Conteúdo criado depois da carga: uma varredura por quadro, no máximo. */
+        if ('MutationObserver' in window && document.body) {
+            new MutationObserver((lista) => {
+                if (varredura || !lista.some((m) => m.addedNodes && m.addedNodes.length)) return;
+                varredura = requestAnimationFrame(() => { varredura = 0; localizar(); });
+            }).observe(document.body, { childList: true, subtree: true });
+        }
+    }
+
+    /* ============================================================
+       CALENDÁRIO
+       ============================================================ */
     function setupCalendario() {
         const titulo = $('calendario-titulo');
         const subtitulo = $('calendario-subtitulo');
@@ -166,6 +252,9 @@
         desenhar();
     }
 
+    /* ============================================================
+       MENSAGENS E CONTAINERS DA FICHA
+       ============================================================ */
     function removerMensagem() { clearTimeout(temporizadorMensagem); const atual = $('mensagem-sidebar'); if (atual) atual.remove(); }
 
     function mostrarMensagem(texto, tipo) {
@@ -223,6 +312,9 @@
         sincronizarAria();
     }
 
+    /* ============================================================
+       PERFIL
+       ============================================================ */
     function renderizarPerfil() {
         renderizarAvatar($('perfil-usuario'), perfil.avatarUrl, perfil.nome);
         renderizarAvatar($('sidebar-perfil-foto'), perfil.avatarUrl, perfil.nome);
@@ -264,9 +356,136 @@
         carregarPerfilRemoto(usuario, nome, avatarUrl);
     }
 
-    /* ============================================
-       CARDS DE ATELIÊ GLOBAIS NA SIDEBAR
-       ============================================ */
+    /* ============================================================
+       GAVETAS: sumário (esquerda) e ficha do leitor (direita)
+       ============================================================ */
+    const sidebarAberta = () => { const s = $('sidebar'); return !!s && s.classList.contains('aberta'); };
+    const fichaAberta = () => { const f = $('sidebar-perfil'); return !!f && f.classList.contains('ativa'); };
+    const dentroDaFicha = (el) => !!el && !!el.closest && !!el.closest('#sidebar-perfil');
+
+    function ajustarLarguraFicha() {
+        const calendario = document.querySelector('.calendario-container');
+        if (!calendario) return;
+        const esquerda = calendario.getBoundingClientRect().left;
+        document.documentElement.style.setProperty('--ficha-row-w', (window.innerWidth - esquerda) + 'px');
+    }
+
+    function atualizarEstadoLayout() {
+        const overlay = $('gaveta-overlay');
+        const hamburger = $('btn-hamburger');
+        const botaoPerfil = $('perfil-botao');
+        if (overlay) overlay.classList.toggle('ativa', sidebarAberta() || (mqCompacto.matches && fichaAberta()));
+        if (hamburger) hamburger.setAttribute('aria-expanded', String(sidebarAberta()));
+        if (botaoPerfil) botaoPerfil.setAttribute('aria-expanded', String(fichaAberta()));
+    }
+
+    function fecharSidebar() {
+        const sidebar = $('sidebar');
+        if (sidebar) sidebar.classList.remove('aberta');
+        atualizarEstadoLayout();
+    }
+
+    function abrirFicha() {
+        const ficha = $('sidebar-perfil');
+        if (!ficha) return;
+        ficha.classList.add('ativa');
+        document.body.classList.add('ficha-aberta');
+        ajustarLarguraFicha();
+        atualizarEstadoLayout();
+    }
+
+    function fecharFicha() {
+        const ficha = $('sidebar-perfil');
+        if (ficha) ficha.classList.remove('ativa');
+        document.body.classList.remove('ficha-aberta', 'campo-focado');
+        fecharTodosContainers();
+        atualizarEstadoLayout();
+    }
+
+    function resetarScroll() {
+        window.scrollTo(0, 0);
+        const main = document.querySelector('.dashboard-main');
+        const ficha = $('sidebar-perfil');
+        if (main) main.scrollTop = 0;
+        if (ficha) ficha.scrollTop = 0;
+    }
+
+    function setupLayout() {
+        const sidebar = $('sidebar');
+        const ficha = $('sidebar-perfil');
+        const overlay = $('gaveta-overlay');
+        const perfilBotao = $('perfil-botao');
+        const fichaFechar = $('ficha-fechar');
+        const btnHamburger = $('btn-hamburger');
+
+        if (perfilBotao) perfilBotao.addEventListener('click', () => { if (fichaAberta()) fecharFicha(); else abrirFicha(); });
+        if (fichaFechar) fichaFechar.addEventListener('click', fecharFicha);
+        if (btnHamburger && sidebar) btnHamburger.addEventListener('click', () => {
+            if (sidebarAberta()) fecharSidebar();
+            else { sidebar.classList.add('aberta'); atualizarEstadoLayout(); }
+        });
+        if (overlay) overlay.addEventListener('click', () => { fecharSidebar(); fecharFicha(); });
+
+        document.addEventListener('click', (e) => {
+            const alvo = e.target;
+            if (sidebarAberta() && !sidebar.contains(alvo) && !(btnHamburger && btnHamburger.contains(alvo))) fecharSidebar();
+            if (mqCompacto.matches && fichaAberta() && !ficha.contains(alvo) && !(perfilBotao && perfilBotao.contains(alvo)) && !campoEmFoco()) fecharFicha();
+        });
+
+        /* Links do sumário fecham a gaveta; o botão que abre o submenu (Quizzes) não. */
+        if (sidebar) sidebar.addEventListener('click', (e) => {
+            const link = e.target.closest('.sidebar-link');
+            if (mqCompacto.matches && link && !link.classList.contains('sidebar-toggle')) fecharSidebar();
+        });
+
+        /* Submenus do sumário. O estado final é sempre "inverso do que era antes do clique",
+           então não conflita com outro script que também alterne o mesmo submenu. */
+        document.addEventListener('click', (e) => {
+            const gatilho = e.target.closest && e.target.closest('.sidebar-toggle[aria-controls]');
+            if (!gatilho) return;
+            const submenu = $(gatilho.getAttribute('aria-controls'));
+            if (!submenu) return;
+            const eraAberto = !submenu.hidden;
+            setTimeout(() => {
+                submenu.hidden = eraAberto;
+                gatilho.setAttribute('aria-expanded', String(!eraAberto));
+            }, 0);
+        }, true);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            if (sidebarAberta()) fecharSidebar();
+            if (fichaAberta()) fecharFicha();
+        });
+
+        /* Teclado virtual: dá espaço de rolagem à ficha e traz o campo para a vista
+           (o CSS usa body.campo-focado para somar padding no fim da ficha). */
+        document.addEventListener('focusin', (e) => {
+            if (!dentroDaFicha(e.target) || !e.target.matches('input, textarea')) return;
+            document.body.classList.add('campo-focado');
+            setTimeout(() => {
+                if (document.activeElement === e.target) e.target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            }, 320);
+        });
+        document.addEventListener('focusout', () => {
+            setTimeout(() => { if (!dentroDaFicha(document.activeElement)) document.body.classList.remove('campo-focado'); }, 80);
+        });
+
+        function aoCruzarBreakpoint() {
+            fecharSidebar();
+            fecharFicha();
+            if (campoEmFoco()) document.activeElement.blur();
+            sincronizarTela(true);
+            resetarScroll();
+            ajustarLarguraFicha();
+        }
+        if (mqCompacto.addEventListener) mqCompacto.addEventListener('change', aoCruzarBreakpoint);
+        else if (mqCompacto.addListener) mqCompacto.addListener(aoCruzarBreakpoint);
+    }
+
+    /* ============================================================
+       CARDS DE ATELIÊ NA SIDEBAR
+       ============================================================ */
     function criarBotaoNovoAtelie() {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -283,100 +502,124 @@
         `;
         btn.addEventListener('click', () => {
             const noAtelie = window.location.pathname.includes('atelie.html');
-            const temModal = typeof window.abrirModalCriarAtelie === 'function';
-            
-            if (noAtelie && temModal) {
-                window.abrirModalCriarAtelie();
-            } else {
-                window.location.href = 'atelie.html?novo=true';
-            }
+            if (noAtelie && typeof window.abrirModalCriarAtelie === 'function') window.abrirModalCriarAtelie();
+            else window.location.href = 'atelie.html?novo=true';
         });
         return btn;
     }
 
-    async function renderizarCardsAtelies() {
-        const lista = $('sidebar-atelies-lista');
-        if (!lista || !perfil.usuario) return;
+    function criarImagemSidebar(url, alt) {
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = alt;
+        img.referrerPolicy = 'no-referrer';
+        return img;
+    }
+
+    /* A página que já baixou a lista pode entregá-la pronta: renderizarCardsAtelies(listaPronta).
+       Sem argumento, consulta o banco (chamadas simultâneas dividem a mesma consulta). */
+    let cacheAtelies = null;
+    let renderCardsEmAndamento = null;
+
+    function renderizarCardsAtelies(listaPronta) {
+        if (Array.isArray(listaPronta)) {
+            cacheAtelies = listaPronta;
+            desenharCardsAtelies(listaPronta);
+            return Promise.resolve();
+        }
+        if (renderCardsEmAndamento) return renderCardsEmAndamento;
+        renderCardsEmAndamento = carregarCardsAtelies().finally(() => { renderCardsEmAndamento = null; });
+        return renderCardsEmAndamento;
+    }
+
+    async function carregarCardsAtelies() {
+        if (!$('sidebar-atelies-lista') || !perfil.usuario) return;
         const db = getDb();
         if (!db) return;
 
         try {
-            const { data: atelies, error } = await db
+            const { data, error } = await db
                 .from('ateliers')
                 .select('id, name, avatar_url, cover_url, handle')
                 .eq('owner_id', perfil.usuario.id)
                 .order('created_at', { ascending: true });
 
             if (error) throw error;
-
-            lista.innerHTML = '';
-
-            const btnAntigo = $('sidebar-novo-atelie-btn-global');
-            if (btnAntigo) btnAntigo.remove();
-
-            if (atelies && atelies.length > 0) {
-                const urlParams = new URLSearchParams(window.location.search);
-                const atelieAtivoId = urlParams.get('id')
-                    || localStorage.getItem('auloo:atelieAtivo')
-                    || (window.estado && window.estado.atelieAtivo ? window.estado.atelieAtivo.id : null);
-
-                atelies.forEach(function (atelie) {
-                    const li = document.createElement('li');
-                    li.className = 'sidebar-atelie-card' + (atelieAtivoId === atelie.id ? ' ativo' : '');
-                    li.title = atelie.name;
-                    li.dataset.atelieId = atelie.id;
-
-                    const avatarHtml = atelie.avatar_url
-                        ? '<img src="' + atelie.avatar_url + '" alt="Avatar">'
-                        : '<span>' + (atelie.name ? atelie.name.substring(0, 2).toUpperCase() : 'AT') + '</span>';
-
-                    li.innerHTML =
-                        '<div class="sidebar-atelie-capa">' +
-                            (atelie.cover_url ? '<img src="' + atelie.cover_url + '" alt="Capa">' : '') +
-                        '</div>' +
-                        '<div class="sidebar-atelie-avatar">' + avatarHtml + '</div>' +
-                        '<div class="sidebar-atelie-info">' +
-                            '<h3 class="sidebar-atelie-nome">' + (atelie.name || 'Sem nome') + '</h3>' +
-                        '</div>';
-
-                    li.addEventListener('click', function () {
-                        lista.querySelectorAll('.sidebar-atelie-card').forEach(function (c) {
-                            c.classList.remove('ativo');
-                        });
-                        li.classList.add('ativo');
-
-                        if (window.location.pathname.includes('atelie.html') && typeof window.trocarAtelie === 'function') {
-                            window.trocarAtelie(atelie.id);
-                        } else {
-                            window.location.href = 'atelie.html?id=' + atelie.id;
-                        }
-
-                        const sidebar = $('sidebar');
-                        const overlay = $('gaveta-overlay');
-                        if (sidebar) sidebar.classList.remove('aberta');
-                        if (overlay) overlay.classList.remove('ativo');
-                    });
-
-                    lista.appendChild(li);
-                });
-            }
-
-            const menu = lista.parentNode;
-            if (menu) {
-                menu.appendChild(criarBotaoNovoAtelie());
-            }
-
+            cacheAtelies = data || [];
+            desenharCardsAtelies(cacheAtelies);
         } catch (err) {
             console.error('Erro ao carregar ateliês na sidebar:', err);
         }
     }
 
+    function desenharCardsAtelies(atelies) {
+        const lista = $('sidebar-atelies-lista');
+        if (!lista) return;
+
+        lista.replaceChildren();
+        const btnAntigo = $('sidebar-novo-atelie-btn-global');
+        if (btnAntigo) btnAntigo.remove();
+
+        if (atelies && atelies.length > 0) {
+            const urlParams = new URLSearchParams(window.location.search);
+            const atelieAtivoId = urlParams.get('id')
+                || localStorage.getItem('auloo:atelieAtivo')
+                || (window.estado && window.estado.atelieAtivo ? window.estado.atelieAtivo.id : null);
+
+            atelies.forEach((atelie) => {
+                const li = document.createElement('li');
+                li.className = 'sidebar-atelie-card' + (String(atelieAtivoId) === String(atelie.id) ? ' ativo' : '');
+                li.title = atelie.name;
+                li.dataset.atelieId = atelie.id;
+
+                const capa = document.createElement('div');
+                capa.className = 'sidebar-atelie-capa';
+                if (atelie.cover_url) capa.appendChild(criarImagemSidebar(atelie.cover_url, 'Capa'));
+
+                const avatar = document.createElement('div');
+                avatar.className = 'sidebar-atelie-avatar';
+                if (atelie.avatar_url) {
+                    avatar.appendChild(criarImagemSidebar(atelie.avatar_url, 'Avatar'));
+                } else {
+                    const iniciais = document.createElement('span');
+                    iniciais.textContent = atelie.name ? Array.from(atelie.name).slice(0, 2).join('').toUpperCase() : 'AT';
+                    avatar.appendChild(iniciais);
+                }
+
+                const info = document.createElement('div');
+                info.className = 'sidebar-atelie-info';
+                const titulo = document.createElement('h3');
+                titulo.className = 'sidebar-atelie-nome';
+                titulo.textContent = atelie.name || 'Sem nome';
+                info.appendChild(titulo);
+
+                li.append(capa, avatar, info);
+
+                li.addEventListener('click', () => {
+                    lista.querySelectorAll('.sidebar-atelie-card').forEach((c) => c.classList.remove('ativo'));
+                    li.classList.add('ativo');
+
+                    if (window.location.pathname.includes('atelie.html') && typeof window.trocarAtelie === 'function') {
+                        window.trocarAtelie(atelie.id);
+                    } else {
+                        window.location.href = 'atelie.html?id=' + atelie.id;
+                    }
+                    fecharSidebar();
+                });
+
+                lista.appendChild(li);
+            });
+        }
+
+        if (lista.parentNode) lista.parentNode.appendChild(criarBotaoNovoAtelie());
+    }
+
     window.utils = window.utils || {};
     window.utils.renderizarCardsAtelies = renderizarCardsAtelies;
 
-    /* ============================================
-       RESTO DO LAYOUT
-       ============================================ */
+    /* ============================================================
+       CONTA: nome, senha, foto e logout
+       ============================================================ */
     function usuarioTemSenha() {
         const usuario = perfil.usuario;
         if (!usuario) return false;
@@ -595,88 +838,9 @@
         });
     }
 
-    function ajustarLarguraFicha() {
-        const calendario = document.querySelector('.calendario-container');
-        if (!calendario) return;
-        const esquerda = calendario.getBoundingClientRect().left;
-        document.documentElement.style.setProperty('--ficha-row-w', (window.innerWidth - esquerda) + 'px');
-    }
-
-    function resetarScroll() {
-        window.scrollTo(0, 0);
-        const main = document.querySelector('.dashboard-main');
-        const ficha = $('sidebar-perfil');
-        if (main) main.scrollTop = 0;
-        if (ficha) ficha.scrollTop = 0;
-    }
-
-    function setupLayout() {
-        const sidebar = $('sidebar');
-        const ficha = $('sidebar-perfil');
-        const overlay = $('gaveta-overlay');
-        const perfilBotao = $('perfil-botao');
-        const fichaFechar = $('ficha-fechar');
-        const btnHamburger = $('btn-hamburger');
-
-        const sidebarAberta = () => !!sidebar && sidebar.classList.contains('aberta');
-        const fichaAberta = () => !!ficha && ficha.classList.contains('ativa');
-
-        function atualizarEstado() {
-            if (overlay) overlay.classList.toggle('ativa', sidebarAberta() || (mqCompacto.matches && fichaAberta()));
-            if (btnHamburger) btnHamburger.setAttribute('aria-expanded', String(sidebarAberta()));
-            if (perfilBotao) perfilBotao.setAttribute('aria-expanded', String(fichaAberta()));
-        }
-
-        if (perfilBotao) perfilBotao.addEventListener('click', () => {
-            if (fichaAberta()) { ficha.classList.remove('ativa'); document.body.classList.remove('ficha-aberta'); fecharTodosContainers(); atualizarEstado(); }
-            else { ficha.classList.add('ativa'); document.body.classList.add('ficha-aberta'); ajustarLarguraFicha(); atualizarEstado(); }
-        });
-        if (fichaFechar) fichaFechar.addEventListener('click', () => {
-            ficha.classList.remove('ativa'); document.body.classList.remove('ficha-aberta'); fecharTodosContainers(); atualizarEstado();
-        });
-        if (btnHamburger) btnHamburger.addEventListener('click', () => {
-            if (sidebarAberta()) { sidebar.classList.remove('aberta'); atualizarEstado(); }
-            else { sidebar.classList.add('aberta'); atualizarEstado(); }
-        });
-        if (overlay) overlay.addEventListener('click', () => {
-            sidebar.classList.remove('aberta');
-            ficha.classList.remove('ativa');
-            document.body.classList.remove('ficha-aberta');
-            atualizarEstado();
-        });
-
-        document.addEventListener('click', (e) => {
-            const alvo = e.target;
-            if (sidebarAberta() && !sidebar.contains(alvo) && !(btnHamburger && btnHamburger.contains(alvo))) { sidebar.classList.remove('aberta'); atualizarEstado(); }
-            if (mqCompacto.matches && fichaAberta() && !ficha.contains(alvo) && !(perfilBotao && perfilBotao.contains(alvo)) && !campoEmFoco()) {
-                ficha.classList.remove('ativa'); document.body.classList.remove('ficha-aberta'); atualizarEstado();
-            }
-        });
-
-        if (sidebar) sidebar.addEventListener('click', (e) => {
-            if (mqCompacto.matches && e.target.closest('.sidebar-link')) { sidebar.classList.remove('aberta'); atualizarEstado(); }
-        });
-        document.addEventListener('keydown', (e) => {
-            if (e.key !== 'Escape') return;
-            sidebar.classList.remove('aberta');
-            ficha.classList.remove('ativa');
-            document.body.classList.remove('ficha-aberta');
-            atualizarEstado();
-        });
-
-        function aoCruzarBreakpoint() {
-            sidebar.classList.remove('aberta');
-            ficha.classList.remove('ativa');
-            document.body.classList.remove('ficha-aberta');
-            if (campoEmFoco()) document.activeElement.blur();
-            sincronizarTela(true);
-            resetarScroll();
-            ajustarLarguraFicha();
-        }
-        if (mqCompacto.addEventListener) mqCompacto.addEventListener('change', aoCruzarBreakpoint);
-        else if (mqCompacto.addListener) mqCompacto.addListener(aoCruzarBreakpoint);
-    }
-
+    /* ============================================================
+       SESSÃO E INICIALIZAÇÃO
+       ============================================================ */
     async function aguardarSessao(db) {
         for (let i = 0; i < SUPABASE_TENTATIVAS; i++) {
             const resultado = await db.auth.getSession();
@@ -706,11 +870,12 @@
 
     function iniciar() {
         setupTela();
+        setupResponsividade();
         setupPerfil();
         setupLayout();
         setupCalendario();
         iniciarSessao().then(() => {
-            renderizarCardsAtelies();
+            if (!cacheAtelies) renderizarCardsAtelies(); // a página pode já ter entregue a lista
         });
     }
 

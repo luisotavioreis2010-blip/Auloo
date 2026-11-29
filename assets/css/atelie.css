@@ -1,5 +1,5 @@
 @charset "UTF-8";
-/* ATELIE.CSS — v521 - Clean, Optimized, Marca Texto & Landscape Fixed */
+/* ATELIE.CSS — v523 - histórico, cor preferida, painéis padronizados */
 
 :root {
     --gaveta-w: 420px;
@@ -834,4 +834,65 @@ body.atelie-modo-leitura .atelie-main { background: var(--papel); overflow-y: au
         transition-duration: .01ms;
         scroll-behavior: auto;
     }
+}
+
+/* ==============================================================
+   v522 - ALVOS DE TOQUE (>= 44px) E BOTAO PUBLICAR FIXO NO CELULAR
+   ============================================================== */
+@media (pointer: coarse), (max-width: 768px) {
+    .canal-post-acoes { gap: .15rem; }
+    .canal-post-acoes button,
+    body:not(.atelie-modo-redacao):not(.atelie-modo-leitura) .canal-post-acoes button { width: 44px; height: 44px; }
+    .canal-post-acoes svg { width: 18px; height: 18px; }
+
+    .video-delete { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin: -.5rem -.5rem -.5rem 0; padding: 0; opacity: .6; }
+    .video-delete svg { width: 20px; height: 20px; }
+}
+
+.barra-publicar-fixa { display: none; }
+
+@media (max-width: 768px) {
+    :root { --barra-publicar-h: 72px; }
+
+    body.atelie-modo-redacao:not(.gaveta-aberta) .barra-publicar-fixa {
+        display: flex; align-items: center; justify-content: center;
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000;
+        box-sizing: border-box;
+        height: calc(var(--barra-publicar-h) + env(safe-area-inset-bottom, 0px));
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+        background: var(--papel-claro); border-top: 1px solid var(--dourado-fraco);
+        box-shadow: 0 -10px 24px rgba(26,22,20,.08);
+    }
+    body.atelie-modo-redacao .atelie-main { bottom: calc(var(--barra-publicar-h) + env(safe-area-inset-bottom, 0px)); }
+    .barra-publicar-fixa .btn-gaveta { width: 100%; max-width: 520px; height: 48px; min-height: 48px; margin: 0; padding-top: 0; padding-bottom: 0; }
+}
+@media (max-width: 768px) and (max-height: 500px) {
+    :root { --barra-publicar-h: 60px; }
+    .barra-publicar-fixa .btn-gaveta { height: 44px; min-height: 44px; }
+    body.atelie-modo-redacao:not(.gaveta-aberta) .barra-publicar-fixa { padding-top: 8px; }
+}
+
+/* ==============================================================
+   v523 - DESFAZER/REFAZER, COR PREFERIDA, PAINEIS PADRONIZADOS
+   ============================================================== */
+.editor-historico { display: flex; align-items: center; flex-shrink: 0; gap: .2rem; padding-right: .4rem; margin-right: .1rem; border-right: 1px solid var(--papel-sombra); }
+.btn-historico { width: 36px; height: 36px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--tinta-suave); background: transparent; border: 1px solid transparent; border-radius: 8px; cursor: pointer; transition: all .2s; }
+.btn-historico svg { width: 18px; height: 18px; }
+.btn-historico:hover:not(:disabled) { color: var(--vinho); background: rgba(92,26,26,.07); }
+.btn-historico:disabled { opacity: .3; cursor: default; }
+
+.painel-cores .cor-preferida, .painel-marca .cor-preferida { display: flex; align-items: center; gap: .9rem; margin: 0 0 .85rem; padding: 0 .35rem; font-family: var(--fonte-corpo); font-size: .65rem; letter-spacing: .5px; text-transform: uppercase; color: var(--tinta-clara); }
+.painel-cores .cor-preferida .cor-rotulo, .painel-marca .cor-preferida .cor-rotulo { flex: 1; }
+.painel-cores .item-pref, .painel-marca .item-pref { margin: 0 .3rem; }
+.painel-cores .item-pref.vazio::after, .painel-marca .item-pref.vazio::after { background: #fff; border-style: dashed; box-shadow: none; }
+.btn-pref-salvar, .btn-remover-marca { font-family: var(--fonte-corpo); font-size: .6rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--vinho); background: transparent; border: 1px solid var(--dourado-fraco); border-radius: 6px; padding: .55rem .8rem; min-height: 36px; cursor: pointer; transition: background .2s, border-color .2s; }
+.btn-pref-salvar:hover, .btn-remover-marca:hover { background: rgba(92,26,26,.06); border-color: var(--dourado); }
+.btn-remover-marca { display: block; width: 100%; margin-top: .85rem; }
+@media (pointer: coarse) { .btn-pref-salvar, .btn-remover-marca { min-height: 44px; } }
+@media (max-width: 768px) { .editor-historico { padding-right: .25rem; } }
+@media (max-width: 480px) { .controle-fonte { margin: 0; } }
+/* Painéis de cor no celular: centralizados na barra inteira (não na área entre as setas) */
+@media (max-width: 768px) {
+    .editor-topo-custom { position: relative; }
+    .editor-toolbar-wrapper { position: static; }
 }
