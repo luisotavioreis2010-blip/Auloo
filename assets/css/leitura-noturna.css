@@ -1,6 +1,6 @@
 @charset "UTF-8";
 /* ==============================================
-   LEITURA-NOTURNA.CSS — v3  ("Luz" do site)
+   LEITURA-NOTURNA.CSS — v4  ("Luz" do site)
    Botão de luz (cubo 3D) na NAVBAR de todas as páginas do app.
    Luz apagada (PADRÃO): html.luz-apagada -> céu estrelado no fundo principal de
    cada página (Estante, Mural, Ateliê), menos a sidebar.
@@ -140,6 +140,11 @@ html.luz-apagada .mural-vista .perfil-canal .atelie-abas-wrapper {
 }
 html.luz-apagada .atelie-main .canal-vazio,
 html.luz-apagada .mural-vista .canal-vazio { color: #cdbfa8; }
+
+/* Aba Estatísticas: controles soltos sobre o fundo escuro */
+html.luz-apagada .est-selo { color: #cdbfa8; }
+html.luz-apagada .est-periodos { background: var(--papel-claro, #fffdf8); border: 1px solid rgba(184, 137, 74, .5); }
+html.luz-apagada .est-dica-vazio { color: var(--tinta, #231a14); background: var(--papel-claro, #fffdf8); }
 
 /* Menu do Mural: borda mais definida sobre o céu */
 html.luz-apagada .mural-menu { border-color: rgba(184, 137, 74, .6); box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }

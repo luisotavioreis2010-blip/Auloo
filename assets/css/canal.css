@@ -1,6 +1,6 @@
 @charset "UTF-8";
 /* ==============================================
-   CANAL.CSS — v5
+   CANAL.CSS — v6
    Perfil do canal (mesma estilização do "Meu Ateliê") usado em:
      - painel "Mais sobre o autor" (modo leitura)
      - página de outro autor (?autor=ID)
@@ -463,3 +463,76 @@
     .ordem-lista { animation: none; }
     .ordem-seta { transition: none; }
 }
+
+/* ============================================================
+   SEGUIR, DENUNCIAR E "NÃO GOSTEI"
+   ============================================================ */
+
+/* Barra de ações da leitura: com mais botões, quebra em linhas sem estourar */
+.leitura-fim-acoes { flex-wrap: wrap; row-gap: 8px; }
+
+.btn-descurtir[aria-pressed="true"] { color: var(--vinho); }
+.btn-descurtir[aria-pressed="true"] svg { fill: currentColor; fill-opacity: .15; }
+.btn-denunciar { color: var(--texto-menu, #746858); }
+.btn-denunciar:hover { color: #a12727; }
+
+/* Linha "N seguidores · Seguir · Denunciar" no cartão do canal */
+.canal-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    margin-top: .7rem;
+}
+.canal-seguidores {
+    font-family: var(--fonte-corpo);
+    font-size: .74rem;
+    font-weight: 600;
+    letter-spacing: .3px;
+    color: var(--texto-menu, #746858);
+}
+
+.btn-seguir {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 34px;
+    padding: 0 16px;
+    font-family: var(--fonte-corpo);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .4px;
+    color: #fff;
+    background: var(--vinho);
+    border: 1px solid var(--vinho);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.btn-seguir[hidden] { display: none; }
+.btn-seguir svg { width: 16px; height: 16px; flex: 0 0 auto; }
+.btn-seguir:hover { background: #6d2020; box-shadow: 0 4px 12px rgba(74, 14, 14, .22); }
+.btn-seguir.seguindo { color: var(--vinho); background: transparent; border-color: rgba(92, 26, 26, .35); }
+.btn-seguir.seguindo:hover { color: #a12727; border-color: #a12727; background: rgba(161, 39, 39, .06); box-shadow: none; }
+.btn-seguir.seguindo:hover span { display: none; }
+.btn-seguir.seguindo:hover::after { content: 'Deixar de seguir'; }
+.btn-seguir:focus-visible,
+.btn-denunciar-canal:focus-visible { outline: 2px solid var(--dourado); outline-offset: 2px; }
+
+.btn-denunciar-canal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    color: var(--texto-menu, #746858);
+    background: transparent;
+    border: 1px solid rgba(184, 137, 74, .3);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color .2s ease, border-color .2s ease, background .2s ease;
+}
+.btn-denunciar-canal svg { width: 15px; height: 15px; }
+.btn-denunciar-canal:hover { color: #a12727; border-color: #a12727; background: rgba(161, 39, 39, .06); }

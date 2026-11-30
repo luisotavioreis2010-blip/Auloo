@@ -30,7 +30,16 @@
     /* Acima desta largura o painel do autor é fixo; abaixo, é uma gaveta. */
     const mqPainelFixo = window.matchMedia('(min-width: 1367px)');
 
+    /* E-mail que recebe as denúncias (ainda será criado). Enquanto estiver vazio,
+       o botão "Denunciar" abre o programa de e-mail do usuário com o texto pronto
+       e ele só escolhe o destinatário. Depois: const EMAIL_DENUNCIAS = 'denuncias@seudominio.com'; */
+    const EMAIL_DENUNCIAS = '';
+
     const ICONES = {
+        descurtir: 'M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zM17 2h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17',
+        bandeira: 'M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7',
+        seguir: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6',
+        seguindo: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17 11l2 2 4-4',
         coracao: 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z',
         comentario: 'M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
         salvar: 'M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z',
@@ -47,6 +56,7 @@
         filtro: 'Todos', termo: '', ordem: 'recentes', soSalvos: false,
         likesAtivo: true, comentariosAtivo: true, msgComentarios: '',
         curtidas: {}, ncom: {}, salvos: [],
+        descurtidas: {}, seguindo: {}, dislikesAtivo: true, seguirAtivo: true, viewsAtivo: true,
         perfis: {}, tentados: {}, canais: {}, canaisTentados: {}, perfisCanal: {},
         view: 'lista', postAtual: null, scrollLista: 0, fichaNoEsc: false, leituraToken: 0,
         painelAberto: false
@@ -634,6 +644,15 @@
         void btn.offsetWidth;
         if (quer) btn.classList.add('pulsou');
 
+        /* Curtir e "não gostei" não convivem: curtir remove o "não gostei". */
+        const d = estado.descurtidas[post.id];
+        if (quer && d && d.eu) {
+            d.eu = false;
+            sincronizarDescurtida(post.id);
+            estado.db.from('post_dislikes').delete().eq('post_id', post.id).eq('user_id', estado.usuarioId)
+                .then(function () {}, function () {});
+        }
+
         const tabela = estado.db.from('post_likes');
         const r = await (quer
             ? tabela.insert({ post_id: post.id, user_id: estado.usuarioId })
@@ -648,6 +667,277 @@
         }
 
         c.ocupado = false;
+    }
+
+    /* ---------- não gostei (só na leitura; a contagem aparece apenas para o autor, em Estatísticas) ---------- */
+
+    async function carregarDescurtida(post) {
+        if (!estado.dislikesAtivo || !estado.usuarioId) return;
+
+        const r = await estado.db
+            .from('post_dislikes')
+            .select('post_id')
+            .eq('post_id', post.id)
+            .eq('user_id', estado.usuarioId)
+            .maybeSingle();
+
+        if (r.error) {
+            estado.dislikesAtivo = false;
+            console.warn('post_dislikes indisponível:', r.error.message);
+            return;
+        }
+
+        const c = estado.descurtidas[post.id] || (estado.descurtidas[post.id] = { eu: false, ocupado: false });
+        c.eu = !!r.data;
+    }
+
+    function pintarDescurtida(btn, c) {
+        btn.setAttribute('aria-pressed', String(c.eu));
+        const rotulo = c.eu ? 'Remover "não gostei"' : 'Não gostei';
+        btn.setAttribute('aria-label', rotulo);
+        btn.title = rotulo;
+    }
+
+    function sincronizarDescurtida(id) {
+        const c = estado.descurtidas[id];
+        if (!c) return;
+        todos('[data-dislike]').forEach(function (b) {
+            if (b.dataset.dislike === String(id)) pintarDescurtida(b, c);
+        });
+    }
+
+    function botaoDescurtir(post) {
+        if (!estado.dislikesAtivo) return null;
+        const c = estado.descurtidas[post.id] || (estado.descurtidas[post.id] = { eu: false, ocupado: false });
+
+        const b = criar('button', 'acao btn-descurtir');
+        b.type = 'button';
+        b.dataset.dislike = post.id;
+        b.appendChild(svg(ICONES.descurtir));
+        pintarDescurtida(b, c);
+        b.addEventListener('click', function (e) {
+            e.stopPropagation();
+            alternarDescurtida(post, b);
+        });
+        return b;
+    }
+
+    async function alternarDescurtida(post, btn) {
+        const c = estado.descurtidas[post.id];
+        if (!c || c.ocupado) return;
+
+        if (!estado.usuarioId) {
+            U.toast('Entre na sua conta para avaliar.', true);
+            return;
+        }
+
+        const quer = !c.eu;
+        c.ocupado = true;
+        c.eu = quer;
+        sincronizarDescurtida(post.id);
+
+        /* "Não gostei" remove a curtida */
+        const cur = estado.curtidas[post.id];
+        if (quer && cur && cur.eu) alternarCurtida(post, btn);
+
+        const tabela = estado.db.from('post_dislikes');
+        const r = await (quer
+            ? tabela.insert({ post_id: post.id, user_id: estado.usuarioId })
+            : tabela.delete().eq('post_id', post.id).eq('user_id', estado.usuarioId));
+
+        if (r.error && !(quer && r.error.code === '23505')) {
+            c.eu = !quer;
+            sincronizarDescurtida(post.id);
+            U.toast('Não foi possível registrar sua avaliação.', true);
+        }
+
+        c.ocupado = false;
+    }
+
+    /* ---------- visualizações (contadas no servidor: 1 por pessoa a cada 30 min, autor não conta) ---------- */
+
+    function registrarVisualizacao(post) {
+        if (!estado.viewsAtivo || !estado.usuarioId) return;
+        if (String(post.author_id) === String(estado.usuarioId)) return;
+
+        const chave = 'auloo_visto_' + post.id;
+        try {
+            if (sessionStorage.getItem(chave)) return;
+            sessionStorage.setItem(chave, '1');
+        } catch (_) { /* sem sessionStorage: o servidor ainda evita repetição */ }
+
+        estado.db.rpc('registrar_visualizacao', { p_post_id: String(post.id) }).then(function (r) {
+            if (r.error) {
+                estado.viewsAtivo = false;
+                console.warn('Visualização não registrada:', r.error.message);
+            }
+        }, function () { estado.viewsAtivo = false; });
+    }
+
+    /* ---------- denunciar (abre o e-mail do usuário com o texto pronto) ---------- */
+
+    function abrirDenuncia(assunto, linhas) {
+        const corpo = linhas.concat([
+            '',
+            'Motivo da denúncia (descreva com suas palavras):',
+            '',
+            '',
+            '— Enviado pelo Auloo (usuário: ' + (estado.usuarioId || 'não identificado') + ')'
+        ]).join('\n');
+
+        U.toast('Abrindo seu e-mail para enviar a denúncia…');
+        window.location.href = 'mailto:' + EMAIL_DENUNCIAS +
+            '?subject=' + encodeURIComponent(assunto) +
+            '&body=' + encodeURIComponent(corpo);
+    }
+
+    function denunciarPost(post) {
+        abrirDenuncia('Denúncia de publicação: ' + (post.title || 'Sem título'), [
+            'Publicação: ' + (post.title || 'Sem título'),
+            'Link: ' + location.origin + location.pathname + urlPost(post.id),
+            'ID da publicação: ' + post.id,
+            'Canal: ' + (post._nomeCanal || 'não informado'),
+            'ID do autor: ' + post.author_id
+        ]);
+    }
+
+    function denunciarCanal(canal, authorId) {
+        abrirDenuncia('Denúncia de canal: ' + ((canal && canal.name) || nomeDe(authorId)), [
+            'Canal: ' + ((canal && canal.name) || nomeDe(authorId)),
+            'Link: ' + location.origin + location.pathname + urlAutor(authorId, canal && canal.id),
+            'ID do canal: ' + ((canal && canal.id) || 'não informado'),
+            'ID do autor: ' + authorId
+        ]);
+    }
+
+    function botaoDenunciar(post) {
+        const b = criar('button', 'acao btn-denunciar');
+        b.type = 'button';
+        b.title = 'Denunciar publicação';
+        b.setAttribute('aria-label', 'Denunciar publicação');
+        b.appendChild(svg(ICONES.bandeira));
+        b.addEventListener('click', function (e) {
+            e.stopPropagation();
+            denunciarPost(post);
+        });
+        return b;
+    }
+
+    /* ---------- seguir canais ---------- */
+
+    async function carregarSeguidores(canal) {
+        if (!estado.seguirAtivo || !canal || !canal.id) return null;
+
+        const consultas = [
+            estado.db.from('atelier_follows').select('follower_id', { count: 'exact', head: true }).eq('atelier_id', canal.id),
+            estado.usuarioId
+                ? estado.db.from('atelier_follows').select('follower_id').eq('atelier_id', canal.id).eq('follower_id', estado.usuarioId).maybeSingle()
+                : Promise.resolve({ data: null })
+        ];
+        const res = await Promise.all(consultas);
+
+        if (res[0].error) {
+            estado.seguirAtivo = false;
+            console.warn('atelier_follows indisponível:', res[0].error.message);
+            return null;
+        }
+
+        const c = estado.seguindo[canal.id] || (estado.seguindo[canal.id] = { n: 0, eu: false, ocupado: false });
+        c.n = res[0].count || 0;
+        c.eu = !!(res[1] && res[1].data);
+        return c;
+    }
+
+    function pintarSeguir(btn, c) {
+        btn.classList.toggle('seguindo', c.eu);
+        btn.setAttribute('aria-pressed', String(c.eu));
+        btn.replaceChildren(svg(c.eu ? ICONES.seguindo : ICONES.seguir), criar('span', null, c.eu ? 'Seguindo' : 'Seguir'));
+        btn.title = c.eu ? 'Deixar de seguir' : 'Seguir este canal';
+    }
+
+    function sincronizarSeguir(id) {
+        const c = estado.seguindo[id];
+        if (!c) return;
+        todos('[data-seguir]').forEach(function (b) {
+            if (b.dataset.seguir === String(id)) pintarSeguir(b, c);
+        });
+        todos('[data-seguidores]').forEach(function (el) {
+            if (el.dataset.seguidores === String(id)) {
+                el.textContent = c.n + (c.n === 1 ? ' seguidor' : ' seguidores');
+            }
+        });
+    }
+
+    async function alternarSeguir(canal) {
+        const c = estado.seguindo[canal.id];
+        if (!c || c.ocupado) return;
+
+        if (!estado.usuarioId) {
+            U.toast('Entre na sua conta para seguir.', true);
+            return;
+        }
+
+        const quer = !c.eu;
+        c.ocupado = true;
+        c.eu = quer;
+        c.n = Math.max(0, c.n + (quer ? 1 : -1));
+        sincronizarSeguir(canal.id);
+
+        const tabela = estado.db.from('atelier_follows');
+        const r = await (quer
+            ? tabela.insert({ atelier_id: canal.id, follower_id: estado.usuarioId })
+            : tabela.delete().eq('atelier_id', canal.id).eq('follower_id', estado.usuarioId));
+
+        if (r.error && !(quer && r.error.code === '23505')) {
+            c.eu = !quer;
+            c.n = Math.max(0, c.n + (quer ? -1 : 1));
+            sincronizarSeguir(canal.id);
+            U.toast('Não foi possível atualizar o seguir.', true);
+        } else if (quer) {
+            U.toast('Você agora segue este canal.');
+        }
+
+        c.ocupado = false;
+    }
+
+    /* Linha "N seguidores · Seguir · Denunciar" do cartão do canal (painel e página do autor) */
+    function montarAcoesCanal(canal, authorId) {
+        if (!canal || !canal.id) return null;
+
+        const dono = !!estado.usuarioId && String(canal.owner_id) === String(estado.usuarioId);
+        const linha = criar('div', 'canal-acoes');
+
+        const contagem = criar('span', 'canal-seguidores');
+        contagem.dataset.seguidores = canal.id;
+        linha.appendChild(contagem);
+
+        if (!dono) {
+            const seg = criar('button', 'btn-seguir');
+            seg.type = 'button';
+            seg.dataset.seguir = canal.id;
+            seg.hidden = true;
+            seg.addEventListener('click', function () { alternarSeguir(canal); });
+            linha.appendChild(seg);
+
+            const den = criar('button', 'btn-denunciar-canal');
+            den.type = 'button';
+            den.title = 'Denunciar canal';
+            den.setAttribute('aria-label', 'Denunciar canal');
+            den.appendChild(svg(ICONES.bandeira));
+            den.addEventListener('click', function () { denunciarCanal(canal, authorId); });
+            linha.appendChild(den);
+        }
+
+        carregarSeguidores(canal).then(function (c) {
+            if (!c) {
+                linha.remove();
+                return;
+            }
+            todos('[data-seguir]').forEach(function (b) { if (b.dataset.seguir === String(canal.id)) b.hidden = false; });
+            sincronizarSeguir(canal.id);
+        });
+
+        return linha;
     }
 
     function alternarSalvo(post) {
@@ -1079,6 +1369,8 @@
         info.appendChild(criar(nivel === 1 ? 'h1' : 'h2', 'atelie-nome', nome));
         if (canal && canal.handle) info.appendChild(criar('span', 'atelie-handle', '@' + canal.handle));
         if (canal && canal.description) info.appendChild(criar('p', 'atelie-bio', canal.description));
+        const acoesCanal = montarAcoesCanal(canal, authorId);
+        if (acoesCanal) info.appendChild(acoesCanal);
         header.appendChild(info);
 
         cartao.appendChild(header);
@@ -1434,8 +1726,10 @@
 
         [
             [botaoCurtir(post), 'Curtir'],
+            [botaoDescurtir(post), 'Não gostei'],
             [botaoSalvar(post), 'Salvar'],
-            [botaoCompartilhar(post), 'Compartilhar']
+            [botaoCompartilhar(post), 'Compartilhar'],
+            [botaoDenunciar(post), 'Denunciar']
         ].forEach(function (par) {
             if (!par[0]) return;
             par[0].classList.add('grande');
@@ -1465,6 +1759,14 @@
         els.main.scrollTop = 0;
 
         carregarPainelAutor(post, estado.leituraToken);
+        registrarVisualizacao(post);
+        carregarDescurtida(post).then(function () {
+            if (!estado.dislikesAtivo) {
+                todos('[data-dislike]').forEach(function (b) { b.remove(); });
+                return;
+            }
+            sincronizarDescurtida(post.id);
+        });
         if (estado.comentariosAtivo) carregarComentarios(post);
     }
 
