@@ -1,5 +1,5 @@
-﻿// ==============================================
-// AUTH.JS — v2 (mensagens saneadas)
+// ==============================================
+// AUTH.JS — v3 (logout unificado, sem log de carga)
 // ==============================================
 
 function getSupabaseClient() {
@@ -223,20 +223,16 @@ async function verifyCurrentPassword(email, password) {
 
 async function logoutUser() {
     var client = getSupabaseClient();
-    if (!client) {
-        localStorage.removeItem('acervo_user');
-        localStorage.removeItem('acervo_saved_email');
-        window.location.href = '/login.html';
-        return;
-    }
     try {
-        await client.auth.signOut();
-        localStorage.removeItem('acervo_user');
-        localStorage.removeItem('acervo_saved_email');
-        window.location.href = '/login.html';
+        if (client) await client.auth.signOut();
     } catch (error) {
-        localStorage.removeItem('acervo_user');
-        localStorage.removeItem('acervo_saved_email');
+        console.error('Erro ao sair:', error);
+    } finally {
+        /* limpa o cache local mesmo se o signOut falhar, e volta ao login */
+        try {
+            localStorage.removeItem('acervo_user');
+            localStorage.removeItem('acervo_saved_email');
+        } catch (e) { /* sem armazenamento */ }
         window.location.href = '/login.html';
     }
 }

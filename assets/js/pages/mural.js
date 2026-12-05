@@ -341,6 +341,31 @@
         });
     }
 
+    /* "Não gostei" do usuário atual para uma lista de publicações (1 consulta). */
+    async function carregarDescurtidasLista(lista) {
+        if (!estado.dislikesAtivo || !estado.usuarioId || !lista.length) return;
+
+        const ids = lista.map(function (p) { return p.id; });
+        const r = await estado.db
+            .from('post_dislikes')
+            .select('post_id')
+            .eq('user_id', estado.usuarioId)
+            .in('post_id', ids);
+
+        if (r.error) {
+            estado.dislikesAtivo = false;
+            console.warn('post_dislikes indisponível:', r.error.message);
+            return;
+        }
+
+        const meus = {};
+        (r.data || []).forEach(function (x) { meus[x.post_id] = true; });
+        ids.forEach(function (id) {
+            const c = estado.descurtidas[id] || (estado.descurtidas[id] = { eu: false, ocupado: false });
+            c.eu = !!meus[id];
+        });
+    }
+
     /* Carrega autor, canal, curtidas e comentários só das publicações que ainda não os têm. */
     async function carregarExtras(lista) {
         const pend = lista.filter(function (p) { return !p._extras; });
@@ -350,7 +375,8 @@
             resolverIdentidades(pend.map(function (p) { return p.author_id; })),
             resolverCanais(pend),
             carregarCurtidas(pend),
-            carregarContagemComentarios(pend)
+            carregarContagemComentarios(pend),
+            carregarDescurtidasLista(pend)
         ]);
 
         pend.forEach(function (p) { p._extras = true; });
@@ -625,6 +651,14 @@
 
     /* ---------- ações ---------- */
 
+    /* Converte uma rejeição (rede caiu no meio) em { error }, para cair no mesmo
+       fluxo de erro/rollback e nunca deixar o botão "ocupado" para sempre. */
+    function seguro(promessa) {
+        return Promise.resolve(promessa).then(null, function (e) {
+            return { data: null, error: e || new Error('falha de rede') };
+        });
+    }
+
     async function alternarCurtida(post, btn) {
         const c = estado.curtidas[post.id];
         if (!c || c.ocupado) return;
@@ -654,7 +688,7 @@
         }
 
         const tabela = estado.db.from('post_likes');
-        const r = await (quer
+        const r = await seguro(quer
             ? tabela.insert({ post_id: post.id, user_id: estado.usuarioId })
             : tabela.delete().eq('post_id', post.id).eq('user_id', estado.usuarioId));
 
@@ -741,7 +775,7 @@
         if (quer && cur && cur.eu) alternarCurtida(post, btn);
 
         const tabela = estado.db.from('post_dislikes');
-        const r = await (quer
+        const r = await seguro(quer
             ? tabela.insert({ post_id: post.id, user_id: estado.usuarioId })
             : tabela.delete().eq('post_id', post.id).eq('user_id', estado.usuarioId));
 
@@ -884,7 +918,7 @@
         sincronizarSeguir(canal.id);
 
         const tabela = estado.db.from('atelier_follows');
-        const r = await (quer
+        const r = await seguro(quer
             ? tabela.insert({ atelier_id: canal.id, follower_id: estado.usuarioId })
             : tabela.delete().eq('atelier_id', canal.id).eq('follower_id', estado.usuarioId));
 
@@ -1067,9 +1101,13 @@
 
         /* ações */
         const acoes = criar('div', 'cartao-acoes');
-        [botaoCurtir(post), botaoComentarios(post), botaoSalvar(post)].forEach(function (x) {
+        [botaoCurtir(post), botaoDescurtir(post), botaoComentarios(post), botaoSalvar(post)].forEach(function (x) {
             if (x) acoes.appendChild(x);
         });
+
+        const den = botaoDenunciar(post);
+        den.classList.add('acao-extremo');
+        acoes.appendChild(den);
 
         if (usuarioEhAdmin()) {
             const btnExcluir = criar('button', 'acao admin-excluir-post');
@@ -1085,7 +1123,7 @@
             acoes.appendChild(btnExcluir);
         }
 
-        /* rodapé enxuto: só curtir, comentar e salvar (autor, categoria e data ficam na leitura) */
+        /* rodapé enxuto: curtir, não gostei, comentar, salvar e denunciar (autor, categoria e data ficam na leitura) */
         const rodape = criar('div', 'cartao-rodape simples');
         rodape.appendChild(acoes);
 
@@ -1995,11 +2033,11 @@
         env.disabled = true;
         env.textContent = 'Enviando…';
 
-        const r = await estado.db.from('post_comments').insert({
+        const r = await seguro(estado.db.from('post_comments').insert({
             post_id: post.id,
             user_id: estado.usuarioId,
             content: texto.slice(0, MAX_COMENTARIO)
-        });
+        }));
 
         env.textContent = 'Comentar';
 

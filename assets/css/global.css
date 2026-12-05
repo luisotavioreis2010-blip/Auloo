@@ -241,3 +241,39 @@ pre,
     }
 }
 
+/* ------------------------------------------------------------
+   ALVOS DE TOQUE (telas de toque)
+   Mantém o desenho dos botões pequenos, mas amplia a área clicável
+   para ~44px com um pseudo-elemento invisível. Evita toques errados
+   no hambúrguer, perfil, sair, calendário e links da navbar/rodapé.
+   ------------------------------------------------------------ */
+@media (pointer: coarse) {
+    .btn-hamburger,
+    .perfil-botao,
+    .morph-btn-sair,
+    .calendario-btn,
+    .nav-links a,
+    .navbar > .logo,
+    .navbar-left .logo {
+        position: relative;
+    }
+
+    .btn-hamburger::after,
+    .perfil-botao::after,
+    .morph-btn-sair::after,
+    .calendario-btn::after,
+    .nav-links a::after,
+    .navbar > .logo::after {
+        content: "";
+        position: absolute;
+        inset: 50% auto auto 50%;
+        width: max(100%, 44px);
+        height: max(100%, 44px);
+        transform: translate(-50%, -50%);
+    }
+
+    .footer-links a {
+        display: inline-block;
+        padding-block: .7rem;
+    }
+}

@@ -1,5 +1,5 @@
 /* ==============================================
-   LAYOUT.JS — v47
+   LAYOUT.JS — v48
    Navbar, sumário, ficha do leitor, calendário, cards de Ateliê
    e medição de espaço real (faixas de responsividade).
    ============================================== */
@@ -31,7 +31,8 @@
     const SELETOR_ADAPTATIVO = [
         '.auloo-adaptativo', '[data-auloo-observar]',
         '.dashboard-main', '.calendario-container',
-        '.main-mural', '.atelie-main', '.estante-main', '.estante-conteudo'
+        '.main-mural', '.mural-coluna', '.atelie-main', '.estante-main', '.estante-conteudo',
+        '[data-auloo-adaptativo]'
     ].join(',');
 
     const perfil = { usuario: null, nome: 'Usuário', email: '', avatarUrl: null };

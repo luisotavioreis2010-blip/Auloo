@@ -588,8 +588,8 @@
             exec = true; var id = estado.atelieAtivo.id, db = estado.db;
             if (txt) txt.textContent = 'Excluindo...';
             db.from('posts').delete().eq('atelier_id', id)
-                .then(function () { return db.from('videos').delete().eq('atelier_id', id); })
-                .then(function () { return db.from('ateliers').delete().eq('id', id); })
+                .then(function (r) { if (r && r.error) throw r.error; return db.from('videos').delete().eq('atelier_id', id); })
+                .then(function (r) { if (r && r.error) throw r.error; return db.from('ateliers').delete().eq('id', id); })
                 .then(function (r) { if (r && r.error) throw r.error; localStorage.removeItem('auloo:atelieAtivo'); avisar('Ateliê excluído.'); setTimeout(function () { window.location.href = 'atelie.html'; }, 700); })
                 .catch(function (err) { console.error(err); avisar('Erro ao excluir.', 'erro'); reset(); });
         }
@@ -1867,7 +1867,7 @@
             var cu = estado.capaArtigo.url, t = Promise.resolve();
             if (estado.capaArtigo.arquivo) {
                 var a = estado.capaArtigo.arquivo;
-                t = enviarArquivo('capa-post', a, extensaoDe(a), a.type).then(function (u) { cu = u; }).catch(function () { cu = null; });
+                t = enviarArquivo('capa-post', a, extensaoDe(a), a.type).then(function (u) { cu = u; }).catch(function () { cu = null; avisar('Não foi possível enviar a capa; o artigo será salvo sem ela.', 'erro'); });
             }
             t.then(function () {
                 var ci = $('input-categoria-artigo');

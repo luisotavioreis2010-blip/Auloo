@@ -298,13 +298,15 @@
 }
 .btn-escrever:focus-visible { outline: 2px solid var(--dourado); outline-offset: 3px; }
 
-/* ---------- Cartão do mural: rodapé só com curtir, comentar e salvar ---------- */
+/* ---------- Cartão do mural: rodapé com curtir, não gostei, comentar, salvar e denunciar ---------- */
 .cartao-rodape.simples { justify-content: center; }
 .cartao-rodape.simples .cartao-acoes {
     width: 100%;
     margin: 0;
-    justify-content: space-evenly;
+    justify-content: space-between;
+    gap: 2px;
 }
+.cartao-rodape.simples .cartao-acoes .acao { min-width: 0; flex: 0 1 auto; }
 
 /* ---------- Menu: compacto, arredondado e limpo (sem 3D) ---------- */
 .mural-menu {
@@ -476,29 +478,37 @@
 .btn-denunciar { color: var(--texto-menu, #746858); }
 .btn-denunciar:hover { color: #a12727; }
 
-/* Linha "N seguidores · Seguir · Denunciar" no cartão do canal */
+/* Ações do cartão do canal: seguidores numa linha; abaixo, Seguir (ocupa o espaço) + Denunciar (fixo), sem quebrar */
 .canal-acoes {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: 8px 10px;
-    margin-top: .7rem;
+    gap: 10px;
+    width: 100%;
+    max-width: 340px;
+    margin-top: .8rem;
+    padding-top: .8rem;
+    border-top: 1px solid rgba(184, 137, 74, .28);
 }
 .canal-seguidores {
+    grid-column: 1 / -1;
     font-family: var(--fonte-corpo);
     font-size: .74rem;
     font-weight: 600;
     letter-spacing: .3px;
     color: var(--texto-menu, #746858);
 }
+.canal-seguidores:empty { display: none; }
 
 .btn-seguir {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 7px;
-    min-height: 34px;
+    width: 100%;
+    min-height: 36px;
     padding: 0 16px;
+    white-space: nowrap;
     font-family: var(--fonte-corpo);
     font-size: .72rem;
     font-weight: 700;
@@ -515,8 +525,6 @@
 .btn-seguir:hover { background: #6d2020; box-shadow: 0 4px 12px rgba(74, 14, 14, .22); }
 .btn-seguir.seguindo { color: var(--vinho); background: transparent; border-color: rgba(92, 26, 26, .35); }
 .btn-seguir.seguindo:hover { color: #a12727; border-color: #a12727; background: rgba(161, 39, 39, .06); box-shadow: none; }
-.btn-seguir.seguindo:hover span { display: none; }
-.btn-seguir.seguindo:hover::after { content: 'Deixar de seguir'; }
 .btn-seguir:focus-visible,
 .btn-denunciar-canal:focus-visible { outline: 2px solid var(--dourado); outline-offset: 2px; }
 
@@ -524,8 +532,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     padding: 0;
     color: var(--texto-menu, #746858);
     background: transparent;

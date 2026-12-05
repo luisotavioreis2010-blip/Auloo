@@ -241,3 +241,139 @@
         --auloo-page-padding: clamp(2rem, 3vw, 3.5rem);
     }
 }
+
+/* ------------------------------------------------------------
+   9. GAVETA DO ATELIÊ — RODAPÉ DE AÇÕES FIXO DE VERDADE
+   A gaveta vira uma coluna: cabeçalho (fixo) + conteúdo (rola) +
+   rodapé com os botões (fixo, fora do conteúdo). Nada flutua
+   sobre os campos.
+   ------------------------------------------------------------ */
+.atelie-gaveta .config-painel {
+    overflow: hidden;                 /* quem rola é só o conteúdo */
+}
+
+.atelie-gaveta .config-painel > .atelie-gaveta-header {
+    flex: none;
+}
+
+.atelie-gaveta .config-painel > .gaveta-conteudo {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--dourado-fraco, #d9c4a0) transparent;
+}
+
+.atelie-gaveta .config-painel > .gaveta-acoes {
+    flex: none;
+    position: static;                 /* sem sticky: é rodapé, não faixa solta */
+    margin-top: 0;
+    z-index: auto;
+    box-shadow: 0 -10px 20px rgba(26, 22, 20, .06);
+}
+
+@media (max-width: 768px) {
+    .atelie-gaveta .config-painel > .gaveta-conteudo {
+        padding: 1rem 1rem 1.25rem;
+    }
+
+    /* rodapé compacto: numa linha só, botão principal + ação secundária */
+    .atelie-gaveta .config-painel > .gaveta-acoes {
+        flex-direction: row;
+        align-items: stretch;
+        gap: .6rem;
+        padding: .75rem 1rem calc(.75rem + env(safe-area-inset-bottom, 0px));
+        border-top: 1px solid var(--dourado-fraco, rgba(184, 137, 74, .4));
+    }
+
+    .atelie-gaveta .config-painel > .gaveta-acoes > * {
+        width: auto;
+    }
+
+    .atelie-gaveta .gaveta-acoes .btn-gaveta {
+        min-height: 48px;
+        height: 48px;
+        padding: 0 1rem;
+        font-size: .72rem;
+        letter-spacing: 1px;
+        white-space: nowrap;
+        box-shadow: 0 3px 0 rgba(0, 0, 0, .18);
+    }
+
+    .atelie-gaveta .gaveta-acoes .btn-gaveta--primario {
+        flex: 1 1 auto;
+        box-shadow: 0 3px 0 #3a1010;
+    }
+
+    .atelie-gaveta .gaveta-acoes .btn-gaveta--perigo {
+        flex: 0 0 auto;
+        box-shadow: none;
+        padding: 0 .95rem;
+    }
+
+    .atelie-gaveta .gaveta-acoes .btn-gaveta--perigo:hover:not(:disabled) {
+        transform: none;
+        box-shadow: none;
+    }
+}
+
+/* celulares em pé: a ação secundária vira só o ícone (o principal ganha espaço) */
+@media (max-width: 430px) {
+    .atelie-gaveta .gaveta-acoes .btn-gaveta--perigo .btn-rotulo {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+    .atelie-gaveta .gaveta-acoes .btn-gaveta--perigo {
+        width: 48px;
+        padding: 0;
+    }
+}
+
+/* ------------------------------------------------------------
+   10. REDAÇÃO NO CELULAR — SEM SOBREPOSIÇÃO
+   Painéis de cor/marca-texto viram uma "folha" acima da barra
+   Publicar (antes abriam soltos sobre o título e a barra).
+   ------------------------------------------------------------ */
+@media (max-width: 768px) {
+    .painel-cores,
+    .painel-marca {
+        position: fixed;
+        top: auto;
+        left: 12px;
+        right: 12px;
+        bottom: calc(var(--barra-publicar-h, 72px) + env(safe-area-inset-bottom, 0px) + 10px);
+        transform: none;
+        width: auto;
+        max-width: none;
+        min-width: 0;
+        max-height: min(55dvh, 420px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        z-index: 10050;
+    }
+
+    /* a barra de ferramentas rola na horizontal, sem empurrar o título */
+    .editor-topo-custom {
+        margin-bottom: 1rem;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .editor-toolbar {
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* o texto nunca fica escondido atrás da barra Publicar */
+    body.atelie-modo-redacao .atelie-main {
+        scroll-padding-bottom: 1rem;
+    }
+}
